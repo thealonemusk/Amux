@@ -1,5 +1,7 @@
 # Amux — India Venture Funding Monitor
 
+[![Refresh India funding data](https://github.com/thealonemusk/Amux/actions/workflows/refresh-funding-data.yml/badge.svg)](https://github.com/thealonemusk/Amux/actions/workflows/refresh-funding-data.yml)
+
 A static, frontend-only VC fund-manager style dashboard for **India's startup
 funding activity**, sourced from the public Notion database
 [Weekly Funding Updates](https://meadow-pillow-7fa.notion.site/Weekly-Funding-Updates-56051167de464258a6c58c144f30fdac).

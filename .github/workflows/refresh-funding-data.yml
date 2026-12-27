@@ -7,6 +7,13 @@ on:
   schedule:
     - cron: '30 2 * * 2,5'
   workflow_dispatch:
+  # Re-test the pipeline whenever the scraper, tests or workflow itself change.
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/refresh-funding-data.yml'
+      - 'src/data/funding.json'
 
 permissions:
   contents: write
