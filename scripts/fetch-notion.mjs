@@ -10,7 +10,7 @@
  * Usage: node scripts/fetch-notion.mjs
  */
 
-import { writeFile, mkdir } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -679,6 +679,38 @@ async function main() {
     weeks,
     deals,
   };
+
+  // Skip rewriting when only generatedAt would differ, so scheduled runs do
+  // not create timestamp-only commits (and downstream deploys) when the source
+  // data has not changed.
+  const stable = (d) =>
+    JSON.stringify({
+      title: d.meta?.title,
+      sourceUrl: d.meta?.sourceUrl,
+      weekCount: d.meta?.weekCount,
+      dealCount: d.meta?.dealCount,
+      totalAmountM: d.meta?.totalAmountM,
+      dateStart: d.meta?.dateStart,
+      dateEnd: d.meta?.dateEnd,
+      emptyWeekCount: d.meta?.emptyWeekCount,
+      emptyWeeks: d.meta?.emptyWeeks,
+      otherPages: d.meta?.otherPages,
+      coverage: d.meta?.coverage,
+      weeks: d.weeks,
+      deals: d.deals,
+    });
+  let previous = null;
+  try {
+    previous = JSON.parse(await readFile(OUT_FILE, 'utf8'));
+  } catch {
+    previous = null;
+  }
+  if (previous && stable(previous) === stable(output)) {
+    console.log(
+      `DATA AUDIT PASSED — no data changes since the last snapshot (${previous.meta?.generatedAt ?? 'unknown'}); keeping ${OUT_FILE} as is.`,
+    );
+    return;
+  }
 
   await mkdir(dirname(OUT_FILE), { recursive: true });
   await writeFile(OUT_FILE, JSON.stringify(output, null, 2), 'utf8');
