@@ -7,8 +7,9 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "fetch:data": "node scripts/fetch-notion.mjs && node scripts/fetch-entrackr-gap.mjs && node scripts/verify-data.mjs",
-    "test:data": "node scripts/verify-data.mjs"
+    "fetch:data": "node scripts/fetch-notion.mjs && node scripts/fetch-entrackr-articles.mjs && node scripts/fetch-entrackr-gap.mjs && node scripts/verify-data.mjs",
+    "test:data": "node scripts/verify-data.mjs",
+    "fetch:articles": "node scripts/fetch-entrackr-articles.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

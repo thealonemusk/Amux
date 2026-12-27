@@ -15,8 +15,9 @@ assembled from two sources on every refresh:
 
 - **Stack:** React 18 + TypeScript + Vite, hand-built SVG/CSS charts (no chart
   library), static JSON snapshot bundled at build time.
-- **Coverage at last snapshot:** 153 weeks · 2,767 deals · $32.65B disclosed
-  capital · 2 Jan 2024 → 24 Dec 2026 (2,258 Notion deals + 509 Entrackr deals).
+- **Coverage at last snapshot:** 154 weeks · 2,778 deals · $32.83B disclosed
+  capital · 2 Jan 2024 → 24 Dec 2026 (2,258 Notion deals + 520 Entrackr deals
+  across 24 backfilled weeks).
 - **Auto-refresh:** a GitHub Actions cron fetches **both sources** and commits a
   fresh `src/data/funding.json` every **Tuesday & Friday (08:00 IST)**; Vercel
   rebuilds and redeploys the static site — no backend, no serverless functions.
@@ -56,51 +57,58 @@ to write** if its audit finds any problem:
 - timeline gaps (>10 days between deal-bearing weeks) and missing week numbers
   are recorded in `meta.coverage`.
 
-**2. `scripts/fetch-entrackr-gap.mjs`** merges Entrackr weekly data into the
-same `funding.json`:
+**2. `scripts/fetch-entrackr-articles.mjs`** discovers Entrackr's individual
+funding-round articles (news / snippets / exclusive) through Entrackr's daily
+sitemaps for 6 Jul – 20 Dec 2026, parses company, amount, stage, sector and
+city from each article, drops anything already in the curated weekly lists and
+writes `scripts/entrackr-articles.json` (incremental: scanned URLs are cached).
+This recovers rounds the weekly roundups only mention as "N more startups" —
+135 article-derived deal rows (~$0.43B).
 
-- **Curated backfill** (`scripts/entrackr-backfill.json`): deal-level rows for
-  the 23 Notion gap weeks (`W2 Q2 FY27` – `W12 Q3 FY27`, except `W4 Q3 FY27`),
-  extracted from Entrackr's weekly funding roundups (company, amount in USD M —
-  ₹ crore converted at ≈ ₹95/US$ unless the article gives a USD figure — stage,
-  sector, city where stated, week start date). The source articles are re-fetched
-  on every run to verify their headline totals still match.
-- **Balancing rows:** each backfilled week gets one `"Undisclosed rounds"` row
-  for the rounds the roundup did not name (with `unnamedDeals` holding how many
-  rounds it represents). That makes every backfilled week's deal count and
-  capital equal Entrackr's published weekly figures — and the weighted deal
-  count flows through KPIs, charts, filters and the deal book. Round-level stats
-  (median ticket, largest round, deal-size histogram, company tracker) ignore
-  balancing rows.
+**3. `scripts/fetch-entrackr-gap.mjs`** merges everything into the same
+`funding.json`:
+
+- **Curated weekly backfill** (`scripts/entrackr-backfill.json`): deal-level
+  rows for the 23 reported gap weeks (`W2 Q2 FY27` – `W12 Q3 FY27`), extracted
+  from Entrackr's weekly roundups (company, amount in USD M — ₹ crore converted
+  at ≈ ₹95/US$ unless the article gives a USD figure — stage, sector, city,
+  week start date). Source articles are re-fetched each run to confirm headline
+  totals still match. Each curated edition is then augmented with the daily
+  article deals for that week (smallest first) only while the week stays within
+  Entrackr's published deal count and capital.
+- **Article-only week:** `W4 Q3 FY27` (19–24 Oct) had no Entrackr weekly roundup
+  but is covered by 11 daily articles, so the week is created from them.
+- **Balancing rows:** any rounds still not named after articles are folded into
+  one `"Undisclosed rounds"` row per week (`unnamedDeals` = how many rounds it
+  represents). Every reported week's deal count and capital still equals
+  Entrackr's published figures; balancing rows are hidden from the deal tables
+  and CSV export (the footer notes how many unnamed rounds are included in
+  totals) and ignored by round-level stats (median ticket, largest round, size
+  histogram, company tracker).
 - **Overlapping weeks:** the `W13 Q3 FY27` Notion week also receives the 11
-  extra deals from Entrackr's 21–26 Dec edition (companies already in Notion are
-  matched and skipped, so nothing is double counted).
-- **Newer editions:** the script discovers new Entrackr weekly editions on every
-  run and merges them too (heuristic named-deal extraction + dedupe against
-  Notion for weeks Notion covers), so future refreshes keep data from both
-  sources.
-- It also keeps `src/data/entrackr-gap.json` as a source-level audit reference
-  (Entrackr monthly report totals + per-week reported vs extracted counts). It
-  is not displayed in the UI.
+  extra deals from Entrackr's 21–26 Dec edition (matched companies skipped).
+- **Newer editions:** new Entrackr weekly editions are discovered and merged on
+  every run so future refreshes keep data from both sources.
+- `src/data/entrackr-gap.json` is kept as a source-level audit reference
+  (monthly report totals + per-week reported vs extracted counts); not displayed.
 
-**3. `scripts/verify-data.mjs`** is a 53-check test suite over both files:
+**4. `scripts/verify-data.mjs`** is a 56-check test suite over both files:
 meta/count/total reconciliation (weighted counts), per-week counts & amounts,
 deal field integrity, week/date consistency, duplicates, balancing-row rules,
-coverage audit consistency, and the Entrackr reconciliation (every backfilled
-week equals its reported deals & capital; extracted named deals + balancing
-units = reported deals).
+coverage audit consistency, article-only week validation, and the Entrackr
+reconciliation (every reported week equals its reported deals & capital;
+extracted named deals + balancing units = reported deals).
 
 ### Backfilled coverage notes
 
 - The Notion page itself has **23 empty week pages** between `W2 Q2 FY27` and
   `W12 Q3 FY27` (22 blank pages, 1 empty table; `W12 Q2 FY27` was never created)
   — no deals for **4 Jul – 20 Dec 2026**. Those weeks are backfilled from
-  Entrackr weekly reports: **23 weeks · 509 deals · $5.14B** (297 named deals
-  across the gap weeks + 22 balancing rows; the 3 named deals not covered by
-  Entrackr's figures are within rounding tolerance).
-- Entrackr did not publish a weekly edition for **19–24 Oct 2026**
-  (`W4 Q3 FY27`), so that single week remains without data; the timeline still
-  shows no >10-day gap.
+  Entrackr: **24 weeks · 520 deals · $5.32B** — 443 named deal rows (curated
+  weekly-roundup rows + daily-article rows) and 22 balancing rows covering the
+  **77 rounds** Entrackr did not name individually.
+- Entrackr published no weekly roundup for **19–24 Oct 2026** (`W4 Q3 FY27`);
+  that week is built from 11 Entrackr daily funding articles ($176.4M).
 - Entrackr's 13–18 Jul edition was mis-titled "July 06 – July 11"; it is dated
   13–18 Jul after checking its publication date and previous-week chain.
 - Also excluded from Notion: 16 blank placeholder rows and 2 exact duplicate rows
@@ -127,9 +135,10 @@ npm run preview      # serve the production build
    (`dist`) and cache headers. No environment variables or functions needed.
 3. The workflow `.github/workflows/refresh-funding-data.yml` runs on GitHub's
    scheduler every **Tuesday and Friday at 02:30 UTC (08:00 IST)** (and on
-   manual dispatch). It scrapes Notion, merges Entrackr weekly reports, runs the
-   audit + tests, commits `src/data/funding.json` (+ `entrackr-gap.json`), and
-   pushes. Vercel's Git integration then redeploys automatically. When neither
+   manual dispatch). It scrapes Notion, extracts new Entrackr daily articles,
+   merges Entrackr weekly reports + articles, runs the audit + tests, commits
+   `src/data/funding.json` (+ `entrackr-gap.json`, `scripts/entrackr-articles.json`),
+   and pushes. Vercel's Git integration then redeploys automatically. When neither
    source has changed, no commit is created.
    - The repository uses Git's SHA-256 object format; the workflow therefore
      checks out with a plain shallow `git clone` instead of `actions/checkout`.
@@ -148,10 +157,12 @@ npm run preview      # serve the production build
 ## Project structure
 
 ```
-scripts/fetch-notion.mjs        Notion scraper + data-loss audit gate
-scripts/entrackr-backfill.json  curated Entrackr deal rows for the gap weeks
-scripts/fetch-entrackr-gap.mjs  Entrackr weekly discovery/extraction + merge into funding.json
-scripts/verify-data.mjs         post-scrape test suite (53 checks over both files)
+scripts/fetch-notion.mjs          Notion scraper + data-loss audit gate
+scripts/entrackr-backfill.json    curated Entrackr weekly-roundup deal rows for the gap weeks
+scripts/fetch-entrackr-articles.mjs  Entrackr daily funding-article extractor (sitemaps → deals)
+scripts/entrackr-articles.json    extracted daily-article deals + scan cache
+scripts/fetch-entrackr-gap.mjs    Entrackr weekly/article merge into funding.json
+scripts/verify-data.mjs           post-scrape test suite (56 checks over both files)
 src/data/funding.json           unified dataset (weeks, deals, meta.coverage)
 src/data/entrackr-gap.json      Entrackr audit reference (monthly + weekly reported vs extracted)
 src/lib/data.ts                 types, normalization (stage/sector/hub), filters, aggregations, formatters, CSV

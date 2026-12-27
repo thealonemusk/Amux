@@ -1057,6 +1057,7 @@ export function dealsToCsv(deals: Deal[]): string {
   ];
   const lines = [header.join(',')];
   for (const d of deals) {
+    if (isAggregateDeal(d)) continue; // balancing rows are not actual named deals
     lines.push(
       [
         d.date,

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Deal } from '../lib/data';
-import { dealUnits, fmtDate, fmtDealAmount, fmtInt, STAGE_ORDER } from '../lib/data';
+import { dealUnits, fmtDate, fmtDealAmount, fmtInt, isAggregateDeal, STAGE_ORDER } from '../lib/data';
 import {
   IconArrowUpRight,
   IconChevronLeft,
@@ -71,21 +71,26 @@ export function DealTable({
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(pageSize);
 
+  // Balancing rows ("Undisclosed rounds") keep weekly totals aligned with the
+  // source roundups; they are excluded from the visible deal list and exports.
+  const namedDeals = useMemo(() => deals.filter((d) => !isAggregateDeal(d)), [deals]);
+
   useEffect(() => {
     setPage(1);
-  }, [deals, sort, size]);
+  }, [namedDeals, sort, size]);
 
   const sorted = useMemo(() => {
     const dir = sort.dir === 'asc' ? 1 : -1;
-    return [...deals].sort((a, b) => {
+    return [...namedDeals].sort((a, b) => {
       const c = compareDeals(a, b, sort.key);
       if (c !== 0) return c * dir;
       return (b.ts || 0) - (a.ts || 0) || (b.amountM ?? 0) - (a.amountM ?? 0);
     });
-  }, [deals, sort]);
+  }, [namedDeals, sort]);
 
   const total = sorted.length;
   const unitsTotal = useMemo(() => deals.reduce((s, d) => s + dealUnits(d), 0), [deals]);
+  const unnamedRounds = unitsTotal - total;
   const pageCount = Math.max(1, Math.ceil(total / size));
   const safePage = Math.min(page, pageCount);
   const start = paginated ? (safePage - 1) * size : 0;
@@ -165,13 +170,6 @@ export function DealTable({
                       return (
                         <td key={col} className="co-cell">
                           <span className="co-name">{d.company}</span>
-                          {d.unnamedDeals != null && (
-                            <span className="unnamed-note">
-                              {d.unnamedDeals > 0
-                                ? `${fmtInt(d.unnamedDeals)} unnamed round${d.unnamedDeals === 1 ? '' : 's'}`
-                                : 'undisclosed amounts'}
-                            </span>
-                          )}
                         </td>
                       );
                     case 'amount':
@@ -230,11 +228,12 @@ export function DealTable({
         <div className="table-foot">
           <span className="table-count">
             Showing <strong>{fmtInt(start + 1)}</strong>–<strong>{fmtInt(Math.min(start + size, total))}</strong>{' '}
-            of <strong>{fmtInt(total)}</strong> rows
-            {unitsTotal !== total ? (
+            of <strong>{fmtInt(total)}</strong> named deals
+            {unnamedRounds > 0 ? (
               <>
                 {' '}
-                · <strong>{fmtInt(unitsTotal)}</strong> deals incl. unnamed rounds
+                · <strong>{fmtInt(unnamedRounds)}</strong> unnamed round
+                {unnamedRounds === 1 ? '' : 's'} included in totals
               </>
             ) : null}
           </span>

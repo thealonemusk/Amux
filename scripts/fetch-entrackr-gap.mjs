@@ -27,6 +27,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const FUNDING_FILE = resolve(__dirname, '../src/data/funding.json');
 const GAP_FILE = resolve(__dirname, '../src/data/entrackr-gap.json');
 const CURATED_FILE = resolve(__dirname, 'entrackr-backfill.json');
+const ARTICLES_FILE = resolve(__dirname, 'entrackr-articles.json');
 
 const BASE = 'https://entrackr.com';
 const UA =
@@ -316,6 +317,58 @@ function buildEditionFromCurated(week, curatedUsdPerCrore) {
   };
 }
 
+function sameCompanyName(a, b) {
+  const ka = normCompany(a);
+  const kb = normCompany(b);
+  if (!ka || !kb) return false;
+  return ka === kb || (ka.length >= 4 && kb.endsWith(ka)) || (kb.length >= 4 && ka.endsWith(kb));
+}
+
+/**
+ * Add deal-level rows extracted from Entrackr's daily funding articles to a
+ * curated weekly edition: enrich curated rows that lacked an amount, then add
+ * the remaining articles (smallest first) only while the week stays within
+ * Entrackr's published deal count and capital.
+ */
+function augmentEditionWithArticles(ed, articles) {
+  if (!articles || !articles.length) return;
+  let enriched = 0;
+  for (const cd of ed.namedDeals) {
+    if (cd.amountM != null) continue;
+    const match = articles.find((a) => sameCompanyName(a.company, cd.company));
+    if (match && match.amountM > 0) {
+      cd.amountM = round2(match.amountM);
+      if (!cd.series && match.series) cd.series = match.series;
+      enriched++;
+    }
+  }
+  const extras = articles
+    .filter((a) => !ed.namedDeals.some((d) => sameCompanyName(d.company, a.company)))
+    .filter((a) => a.amountM > 0)
+    .sort((a, b) => a.amountM - b.amountM);
+  let count = ed.namedDeals.length;
+  let sum = ed.namedDeals.reduce((acc, d) => acc + (d.amountM ?? 0), 0);
+  let added = 0;
+  for (const a of extras) {
+    if (count >= ed.reportedDeals) break;
+    if (sum + a.amountM > ed.reportedTotalM + 0.05) continue;
+    ed.namedDeals.push({
+      company: a.company,
+      companyUrl: '',
+      amountM: round2(a.amountM),
+      series: a.series || '',
+      sector: a.sector || '',
+      hq: a.hq || '',
+      sourceUrl: a.sourceUrl,
+      articleId: true,
+    });
+    count++;
+    sum += a.amountM;
+    added++;
+  }
+  ed.articleStats = { enriched, added, candidates: articles.length };
+}
+
 const RECONCILE_TOLERANCE_M = 0.75; // rounding/FX tolerance when comparing against reported weekly totals
 
 function balanceEdition(ed) {
@@ -359,7 +412,7 @@ function editionToRows(ed, balance) {
     fyStartYear: ed.fyStartYear,
   };
   const rows = ed.namedDeals.map((d, i) => ({
-    id: `${weekId}:${slugify(d.company) || `deal-${i + 1}`}`,
+    id: `${weekId}:${d.articleId ? `art-${slugify(d.company)}` : slugify(d.company) || `deal-${i + 1}`}`,
     company: d.company,
     companyUrl: normalizeHttpUrl(d.companyUrl),
     amountM: d.amountM,
@@ -367,7 +420,7 @@ function editionToRows(ed, balance) {
     sector: d.sector || '',
     hq: d.hq || '',
     date: ed.startDate,
-    sourceUrl: ed.sourceUrl,
+    sourceUrl: d.sourceUrl || ed.sourceUrl,
     ...base,
     source: 'entrackr',
   }));
@@ -569,6 +622,14 @@ async function main() {
   const funding = JSON.parse(await readFile(FUNDING_FILE, 'utf8'));
   const errors = [];
   const warnings = [];
+  let articleDeals = [];
+  try {
+    const art = JSON.parse(await readFile(ARTICLES_FILE, 'utf8'));
+    articleDeals = Array.isArray(art.deals) ? art.deals : [];
+  } catch {
+    warnings.push('entrackr-articles.json not found — run fetch-entrackr-articles.mjs first (continuing without article rows)');
+  }
+
   const curatedUsdPerCrore = curated.defaultUsdPerCrore ?? 9.5;
 
   // 1. Verify curated editions against the live Entrackr pages (best effort).
@@ -596,6 +657,16 @@ async function main() {
     }
     curatedEditions.push(buildEditionFromCurated(week, curatedUsdPerCrore));
     await sleep(120);
+  }
+
+  // Group article-derived deals by week label.
+  const articlesByWeek = new Map();
+  for (const a of articleDeals) {
+    if (!articlesByWeek.has(a.weekLabel)) articlesByWeek.set(a.weekLabel, []);
+    articlesByWeek.get(a.weekLabel).push(a);
+  }
+  for (const ed of curatedEditions) {
+    augmentEditionWithArticles(ed, articlesByWeek.get(ed.label) ?? []);
   }
 
   // 2. Monthly reports for the audit reference file.
@@ -638,6 +709,69 @@ async function main() {
   const backfillWeekAudit = [];
 
   const mergeEdition = (ed, { balancing }) => {
+    // Article-only week (no Entrackr weekly edition published): every row is a
+    // named deal from Entrackr's daily articles, with no balancing row.
+    if (ed.articleOnly) {
+      const rows = ed.namedDeals.map((d, i) => ({
+        id: `${ed.id}:art-${slugify(d.company) || i + 1}`,
+        company: d.company,
+        companyUrl: '',
+        amountM: round2(d.amountM),
+        series: d.series || '',
+        sector: d.sector || '',
+        hq: d.hq || '',
+        date: ed.startDate,
+        sourceUrl: d.sourceUrl || 'https://entrackr.com/news',
+        weekId: ed.id,
+        week: ed.label,
+        weekNum: ed.weekNum,
+        quarter: ed.quarter,
+        quarterNum: ed.quarterNum,
+        fy: ed.fy,
+        fyStartYear: ed.fyStartYear,
+        source: 'entrackr',
+      }));
+      for (const r of rows) deals.push(r);
+      weeks.push({
+        id: ed.id,
+        label: ed.label,
+        rawTitle: ed.label,
+        weekNum: ed.weekNum,
+        quarter: ed.quarter,
+        quarterNum: ed.quarterNum,
+        fy: ed.fy,
+        fyStartYear: ed.fyStartYear,
+        startDate: ed.startDate,
+        endDate: ed.endDate,
+        dealCount: rows.length,
+        totalAmountM: sumDealAmounts(rows),
+        notionUrl: 'https://entrackr.com/news',
+        source: 'entrackr',
+        sourceUrl: 'https://entrackr.com/news',
+        sourceTitle: 'Entrackr funding articles (no weekly roundup published for this week)',
+        articleOnly: true,
+      });
+      backfillWeekAudit.push({
+        label: ed.label,
+        mode: 'article-only-week',
+        startDate: ed.startDate,
+        endDate: ed.endDate,
+        sourceUrl: 'https://entrackr.com/news',
+        sourceTitle: 'Entrackr funding articles',
+        reportedDeals: null,
+        reportedTotalM: null,
+        namedDeals: rows.length,
+        namedWithAmount: rows.length,
+        namedAmountM: sumDealAmounts(rows),
+        balancingUnnamedDeals: 0,
+        balancingAmountM: 0,
+        weekTotalM: sumDealAmounts(rows),
+        weekDealCount: rows.length,
+        overReportedByM: 0,
+        curated: false,
+      });
+      return;
+    }
     const rowsInfo = editionToRows(ed, balancing);
     const existing = weeks.find((w) => w.label === ed.label && w.source === 'notion');
     if (existing) {
@@ -729,6 +863,8 @@ async function main() {
       weekDealCount: sumDealUnits(rowsInfo.rows),
       overReportedByM: rowsInfo.balance.overBy,
       curated: !!ed.curated,
+      articleEnriched: ed.articleStats?.enriched ?? 0,
+      articleAdded: ed.articleStats?.added ?? 0,
     });
     if (rowsInfo.balance.overBy > 0) {
       warnings.push(
@@ -737,8 +873,48 @@ async function main() {
     }
   };
 
-  // 4. Merge curated gap editions.
+  // 4. Merge curated gap editions (augmented with Entrackr daily articles).
   for (const ed of curatedEditions) mergeEdition(ed, { balancing: true });
+
+  // 4a. Weeks covered only by daily articles (no weekly roundup edition, e.g. W4 Q3 FY27).
+  const curatedLabels = new Set([
+    ...curatedEditions.map((e) => e.label),
+    ...(curated.overlapEditions ?? []).map((e) => e.label),
+  ]);
+  for (const [label, arts] of articlesByWeek) {
+    if (curatedLabels.has(label)) continue;
+    const m = /^W(\d+) Q(\d) FY(\d+)$/.exec(label);
+    if (!m) continue;
+    const weekNum = Number(m[1]);
+    const quarterNum = Number(m[2]);
+    const fy = `FY${m[3]}`;
+    const fyStartYear = 2000 + Number(m[3]) - 1;
+    const startDate = arts.reduce((min, a) => (a.startDate < min ? a.startDate : min), arts[0].startDate);
+    const endDate = arts[0].endDate;
+    mergeEdition(
+      {
+        id: `entrackr:${label}`,
+        label,
+        weekNum,
+        quarterNum,
+        fy,
+        fyStartYear,
+        quarter: `Q${quarterNum} ${fy}`,
+        startDate,
+        endDate,
+        sourceUrl: 'https://entrackr.com/news',
+        sourceTitle: 'Entrackr funding articles',
+        reportedDeals: null,
+        reportedTotalM: null,
+        namedDeals: arts.map((a) => ({
+          company: a.company, companyUrl: '', amountM: a.amountM, series: a.series, sector: a.sector, hq: a.hq, sourceUrl: a.sourceUrl,
+        })),
+        curated: false,
+        articleOnly: true,
+      },
+      { balancing: false },
+    );
+  }
 
   // 4b. Curated editions that overlap a Notion-covered week (e.g. W13 Q3 FY27):
   // dedupe companies against Notion and add only the extra Entrackr deals.
@@ -843,6 +1019,7 @@ async function main() {
   const uncoveredEmpty = emptyLabels.filter((l) => !backfilledLabels.has(l));
 
   const notionSourceGap = prevCoverage.notionSourceGap ?? prevCoverage.gaps?.[0] ?? null;
+  const articleOnlyWeeks = backfilledWeeks.filter((w) => w.articleOnly).map((w) => w.label);
   const coverage = {
     ...prevCoverage,
     notionWeeks: notionWeeks.length,
@@ -856,6 +1033,9 @@ async function main() {
       dealLevel: true,
       backfilledWeeks: backfilledWeeks.length,
       missingEditions: uncoveredEmpty,
+      articleOnlyWeeks,
+      articleDeals: backfilledDeals.filter((d) => String(d.id).includes(':art-')).length,
+      articleAmountM: sumDealAmounts(backfilledDeals.filter((d) => String(d.id).includes(':art-'))),
       namedRows: backfilledDeals.filter((d) => d.unnamedDeals == null).length,
       balancingRows: backfilledDeals.filter((d) => d.unnamedDeals != null).length,
       deals: backfillWeighted,
@@ -901,6 +1081,8 @@ async function main() {
       balancingAmountM: x.balancingAmountM,
       weekDealCount: x.weekDealCount,
       weekTotalM: x.weekTotalM,
+      articleEnriched: x.articleEnriched ?? 0,
+      articleAdded: x.articleAdded ?? 0,
       overReportedByM: x.overReportedByM,
       sourceUrl: x.sourceUrl,
       sourceTitle: x.sourceTitle,
@@ -921,7 +1103,9 @@ async function main() {
       reportedDeals: weeksGapRef.reduce((s, w) => s + w.reportedDeals, 0),
       reportedTotalM: round2(weeksGapRef.reduce((s, w) => s + w.reportedTotalM, 0)),
       namedDeals: weeksGapRef.reduce((s, w) => s + w.extractedNamedDeals, 0),
-      missingWeeklyEditions: uncoveredEmpty.includes('W4 Q3 FY27') ? ['2026-10-19..2026-10-24'] : [],
+      missingWeeklyEditions: articleOnlyWeeks.includes('W4 Q3 FY27') ? ['2026-10-19..2026-10-24'] : [],
+      articleDealsUsed: articleDeals.length,
+      articleOnlyWeeks,
     },
     months,
     weeks: weeksGapRef,
@@ -930,10 +1114,13 @@ async function main() {
   // 8. Audit report.
   console.log('\n================ ENTRACKR MERGE AUDIT ================');
   for (const x of backfillWeekAudit) {
-    if (x.mode === 'backfilled-week') {
+    if (x.mode === 'article-only-week') {
+      console.log(`  ${x.label.padEnd(12)} article-only week: ${x.weekDealCount} deals / $${x.weekTotalM}M (no weekly roundup published)`);
+    } else if (x.mode === 'backfilled-week') {
       const delta = round2(x.weekTotalM - x.reportedTotalM);
       console.log(
         `  ${x.label.padEnd(12)} reported ${String(x.reportedDeals).padStart(2)} / $${String(x.reportedTotalM).padStart(7)}M` +
+          (x.articleAdded || x.articleEnriched ? ` [+${x.articleAdded} art, ${x.articleEnriched} enriched]` : '') +
           ` → rows ${String(x.weekDealCount).padStart(2)} / $${String(x.weekTotalM).padStart(7)}M` +
           ` (named ${String(x.namedDeals).padStart(2)}, unnamed ${String(x.balancingUnnamedDeals).padStart(2)}; Δ $${delta}M)`,
       );

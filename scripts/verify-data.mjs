@@ -264,6 +264,22 @@ async function main() {
       Array.isArray(bf.mergedEditions) && bf.mergedEditions.every((m) => Number.isInteger(m.added) && m.added >= 0),
       (bf.mergedEditions ?? []).map((m) => `${m.label}: +${m.added} (${m.matched} matched)`).join('; ') || 'none',
     );
+    const articleRows = entrackrDeals.filter((d) => /:art-/.test(d.id));
+    check(
+      'coverage.backfill: daily-article deals match coverage stats',
+      bf.articleDeals === articleRows.length && Math.abs((bf.articleAmountM ?? -1) - sumAmounts(articleRows)) < 0.05,
+      `${bf.articleDeals} article rows / $${bf.articleAmountM}M`,
+    );
+    const articleOnly = bf.articleOnlyWeeks ?? [];
+    const articleWeeks = entrackrWeeks.filter((w) => w.articleOnly);
+    check(
+      'coverage.backfill: article-only weeks are recorded and valid',
+      Array.isArray(articleOnly) &&
+        articleOnly.length === articleWeeks.length &&
+        articleWeeks.every((w) => articleOnly.includes(w.label) && w.dealCount === (dealsByWeek.get(w.id) ?? []).filter((d) => !isAgg(d)).length) &&
+        articleWeeks.every((w) => Math.abs(sumAmounts(dealsByWeek.get(w.id) ?? []) - w.totalAmountM) < 0.02),
+      articleOnly.length ? articleOnly.join(', ') : 'none',
+    );
   }
 
   // -------------------------------------------------------------------------
@@ -363,9 +379,19 @@ async function main() {
     const notionGap = coverage?.notionSourceGap;
     check('gap: window matches the original Notion gap', !!notionGap && notionGap.fromDate === gm.gapFrom && notionGap.toDate === gm.gapTo, notionGap ? `${notionGap.fromDate} – ${notionGap.toDate}` : 'no Notion gap recorded');
     const missing = gm.missingWeeklyEditions ?? [];
-    check('gap: unpublished weekly editions are recorded', Array.isArray(missing) && missing.length >= 1 && missing.every((x) => /^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/.test(x)), missing.join(', ') || 'none');
+    check('gap: unpublished weekly editions are recorded', Array.isArray(missing) && missing.length === 1 && missing[0] === '2026-10-19..2026-10-24', missing.join(', ') || 'none');
     const uncovered = coverage?.uncoveredEmptyWeeks ?? [];
-    check('gap: uncovered empty Notion weeks are recorded', Array.isArray(uncovered) && uncovered.length === 1 && uncovered[0] === 'W4 Q3 FY27', uncovered.join(', ') || 'none');
+    const articleOnlyList = coverage?.backfill?.articleOnlyWeeks ?? [];
+    check(
+      'gap: every empty Notion week is covered (reported or article-only)',
+      Array.isArray(uncovered) && uncovered.length === 0 && articleOnlyList.includes('W4 Q3 FY27'),
+      `uncovered: ${uncovered.join(', ') || 'none'} · article-only: ${articleOnlyList.join(', ') || 'none'}`,
+    );
+    check(
+      'gap: article deals used are within the parsed reference',
+      gweeks.every((w) => (w.articleAdded ?? 0) <= w.extractedNamedDeals) && gweeks.some((w) => (w.articleAdded ?? 0) > 0),
+      `${gweeks.reduce((sum, w) => sum + (w.articleAdded ?? 0), 0)} article rows added to reported weeks`,
+    );
   }
 
   // -------------------------------------------------------------------------
@@ -382,10 +408,13 @@ async function main() {
   const informational = [];
   if (coverage?.notionSourceGap) {
     const g = coverage.notionSourceGap;
-    informational.push(`Original Notion gap: ${g.after} → ${g.before} (${g.fromDate} to ${g.toDate}, ${g.gapDays} days) — backfilled with ${coverage.backfill?.backfilledWeeks ?? 0} Entrackr weekly editions`);
+    informational.push(`Original Notion gap: ${g.after} → ${g.before} (${g.fromDate} to ${g.toDate}, ${g.gapDays} days) — backfilled with ${coverage.backfill?.backfilledWeeks ?? 0} Entrackr-backed weeks (${coverage.backfill?.articleOnlyWeeks?.length ?? 0} article-only)`);
   }
-  if (coverage?.uncoveredEmptyWeeks?.length) {
-    informational.push(`No data published for: ${coverage.uncoveredEmptyWeeks.join(', ')} (no Entrackr edition for 19–24 Oct 2026)`);
+  if (coverage?.backfill?.articleOnlyWeeks?.length) {
+    informational.push(`Article-only week(s) (no weekly roundup published): ${coverage.backfill.articleOnlyWeeks.join(', ')} — covered by Entrackr daily funding articles`);
+  }
+  if (coverage?.backfill?.articleDeals) {
+    informational.push(`Entrackr daily-article deals merged into gap weeks: ${coverage.backfill.articleDeals} rows · $${coverage.backfill.articleAmountM}M`);
   }
   if (coverage?.rowAudit?.duplicates) {
     informational.push(`Duplicate Notion rows removed: ${coverage.rowAudit.duplicates}`);
