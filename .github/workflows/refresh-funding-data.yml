@@ -1,0 +1,59 @@
+name: Refresh India funding data
+
+# Twice a week: Tuesday & Friday at 02:30 UTC (08:00 IST).
+# Scrapes the public Notion "Weekly Funding Updates" page, runs the data-loss
+# audit + test suite, commits the refreshed snapshot and lets Vercel rebuild.
+on:
+  schedule:
+    - cron: '30 2 * * 2,5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-funding-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Scrape Notion + run data audit
+        run: node scripts/fetch-notion.mjs
+
+      - name: Verify dataset integrity
+        run: node scripts/verify-data.mjs
+
+      - name: Commit refreshed snapshot
+        id: commit
+        run: |
+          git config user.name "amux-data-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add src/data/funding.json
+          if git diff --cached --quiet; then
+            echo "No dataset changes."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "chore(data): refresh India funding dataset"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Pushing the commit triggers a Vercel build automatically when this repo
+      # is connected to Vercel through Git. The deploy hook below is optional —
+      # set a VERCEL_DEPLOY_HOOK repository secret if you also (or instead) want
+      # an explicit trigger.
+      - name: Trigger Vercel deploy hook (optional)
+        if: steps.commit.outputs.changed == 'true' && env.VERCEL_DEPLOY_HOOK != ''
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: curl -fsS -X POST "$VERCEL_DEPLOY_HOOK"
