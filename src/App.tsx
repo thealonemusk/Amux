@@ -163,7 +163,9 @@ export default function App() {
                 <span key={g.fromDate}>
                   {i > 0 ? ' ' : ''}
                   {g.emptyWeeks} weekly pages in the Notion source are empty ({fmtDate(g.fromDate)} –{' '}
-                  {fmtDate(g.toDate)}), so no Indian deals are reported for that window.
+                  {fmtDate(g.toDate)}). Monthly totals for Jul–Nov 2026 are backfilled from
+                  Entrackr reports (see the coverage card); deal-level rows for the gap are not
+                  published.
                 </span>
               ))}
             </span>

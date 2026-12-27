@@ -2,7 +2,7 @@
   "meta": {
     "title": "Weekly Funding Updates",
     "sourceUrl": "https://meadow-pillow-7fa.notion.site/Weekly-Funding-Updates-56051167de464258a6c58c144f30fdac",
-    "generatedAt": "2026-12-27T09:57:44.163Z",
+    "generatedAt": "2026-12-27T10:35:17.988Z",
     "weekCount": 130,
     "dealCount": 2258,
     "totalAmountM": 27506.46,
@@ -163,6 +163,11 @@
         "ignoredBlankRows": 16,
         "duplicates": 2,
         "droppedRows": 0,
+        "companyUrlsPropagated": 7,
+        "companyUrlCoverage": {
+          "withUrl": 2235,
+          "total": 2258
+        },
         "duplicateDetails": [
           {
             "week": "W10 Q2 FY26",
@@ -2191,7 +2196,7 @@
     {
       "id": "44108566-a360-8166-a260-ea10604e2d01",
       "company": "Hocco",
-      "companyUrl": "",
+      "companyUrl": "https://www.hocco.in/",
       "amountM": 49.5,
       "series": "Growth",
       "sector": "Food / Ice cream",
@@ -2209,7 +2214,7 @@
     {
       "id": "44108566-a360-81e5-b038-c93e06f1fb59",
       "company": "Bounce",
-      "companyUrl": "",
+      "companyUrl": "https://bounceinfinity.com/",
       "amountM": 27,
       "series": "Growth",
       "sector": "EV mobility",
@@ -2227,7 +2232,7 @@
     {
       "id": "44108566-a360-818a-b903-c8cc98ebb832",
       "company": "Traya",
-      "companyUrl": "",
+      "companyUrl": "https://traya.health/",
       "amountM": 54,
       "series": "Series C",
       "sector": "D2C / Hair health",
@@ -2245,7 +2250,7 @@
     {
       "id": "44108566-a360-8156-aa69-dd7b5855a9df",
       "company": "Metafin",
-      "companyUrl": "",
+      "companyUrl": "https://www.metafin.in/",
       "amountM": 16.2,
       "series": "Series B",
       "sector": "Cleantech financing",
@@ -12019,7 +12024,7 @@
     {
       "id": "2b808566-a360-8054-81a5-d26d9d67e9c0",
       "company": "Yuvrit Ayurveda",
-      "companyUrl": "www.yuvrit.in",
+      "companyUrl": "https://www.yuvrit.in",
       "amountM": 0.8,
       "series": "Seed",
       "sector": "Ayurvedic clinic chain",
@@ -16663,7 +16668,7 @@
     {
       "id": "25608566-a360-8024-a240-c5e8cb59f9b3",
       "company": "Weaver Services",
-      "companyUrl": "",
+      "companyUrl": "https://www.weaverhfc.com/",
       "amountM": 170,
       "series": "",
       "sector": "Fintech - Lending",
@@ -27733,7 +27738,7 @@
     {
       "id": "15a08566-a360-804a-b5a3-f35007ff372b",
       "company": "FirstClub",
-      "companyUrl": "",
+      "companyUrl": "https://www.firstclub.site/",
       "amountM": 18,
       "series": "Seed",
       "sector": "Quick Commerce",
@@ -32917,7 +32922,7 @@
     {
       "id": "924ccd30-fba0-46a1-b68d-74addccb60cd",
       "company": "Metadome.ai",
-      "companyUrl": "Metadome.ai",
+      "companyUrl": "https://Metadome.ai",
       "amountM": 6.5,
       "series": "Series A",
       "sector": "Extended Reality",
@@ -40963,7 +40968,7 @@
     {
       "id": "410c6f56-9953-4be4-b74f-82a739f91f77",
       "company": "Ivory",
-      "companyUrl": "",
+      "companyUrl": "https://www.liveivory.com/",
       "amountM": 0.5,
       "series": "",
       "sector": "Healthtech",

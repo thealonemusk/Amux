@@ -167,7 +167,23 @@ export default function WeeklyPulse({
                     <div className="mini-kpi">
                       <span className="mk-label">Largest round</span>
                       <span className="mk-value mk-small" title={topDeal?.company}>
-                        {topDeal ? topDeal.company : '—'}
+                        {topDeal ? (
+                          topDeal.companyUrl ? (
+                            <a
+                              className="mk-link"
+                              href={topDeal.companyUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title={`Open ${topDeal.company} website`}
+                            >
+                              {topDeal.company}
+                            </a>
+                          ) : (
+                            topDeal.company
+                          )
+                        ) : (
+                          '—'
+                        )}
                       </span>
                       <span className="mk-sub">
                         {topDeal ? `${fmtDealAmount(topDeal.amountM)}${topDeal.series ? ` · ${topDeal.series}` : ''}` : ''}

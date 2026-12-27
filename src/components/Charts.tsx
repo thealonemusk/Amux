@@ -269,11 +269,18 @@ export function TimeBars({
           const yTop = y(val);
           const h = y(0) - yTop;
           const x = m.left + i * band + (band - barW) / 2;
+          const fill = d.external
+            ? i === active
+              ? 'var(--series-external-strong)'
+              : 'var(--series-external)'
+            : i === active
+              ? 'var(--series-1-strong)'
+              : `url(#${gradId})`;
           return (
             <path
               key={d.key}
               d={topRoundedBar(x, yTop, barW, h, Math.min(6, barW / 2))}
-              fill={i === active ? 'var(--series-1-strong)' : `url(#${gradId})`}
+              fill={fill}
             />
           );
         })}

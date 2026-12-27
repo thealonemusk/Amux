@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DATA_FILE = resolve(__dirname, '../src/data/funding.json');
+const GAP_FILE = resolve(__dirname, '../src/data/entrackr-gap.json');
 
 const results = [];
 let failed = 0;
@@ -43,6 +44,14 @@ async function main() {
   const weeks = Array.isArray(data.weeks) ? data.weeks : [];
   const deals = Array.isArray(data.deals) ? data.deals : [];
   const coverage = meta.coverage ?? null;
+
+  let gap = null;
+  let gapReadError = null;
+  try {
+    gap = JSON.parse(await readFile(GAP_FILE, 'utf8'));
+  } catch (err) {
+    gapReadError = err.message;
+  }
 
   // -------------------------------------------------------------------------
   // 1. Meta & top-level reconciliation
@@ -159,6 +168,38 @@ async function main() {
   const orphanWeeks = [...weekCounts.keys()].filter((id) => !weekById.has(id));
   check('no deals reference an unknown week', orphanWeeks.length === 0, orphanWeeks.length ? `${orphanWeeks.length} unknown week ids` : 'ok');
 
+  // Company hyperlinks (from the hyperlink on Notion's "Company" cell)
+  const badUrls = deals.filter((d) => d.companyUrl && !/^https?:\/\//i.test(d.companyUrl)).length;
+  const withUrl = deals.filter((d) => d.companyUrl).length;
+  const urlCoverage = withUrl / Math.max(1, deals.length);
+  check('company URLs are valid http(s) links', badUrls === 0, badUrls ? `${badUrls} invalid` : `${withUrl}/${deals.length} deals linked`);
+  check('company website link coverage >= 98%', urlCoverage >= 0.98, `${(urlCoverage * 100).toFixed(1)}%`);
+  // Normalise for comparison: ignore scheme, www., query/hash and trailing slash.
+  const normUrl = (u) =>
+    u
+      .toLowerCase()
+      .replace(/^https?:\/\//, '')
+      .replace(/^www\./, '')
+      .replace(/[?#].*$/, '')
+      .replace(/\/+$/, '');
+  const urlsByCompany = new Map();
+  for (const d of deals) {
+    const k = d.company.toLowerCase();
+    if (!urlsByCompany.has(k)) urlsByCompany.set(k, new Set());
+    if (d.companyUrl) urlsByCompany.get(k).add(normUrl(d.companyUrl));
+  }
+  let missingSiblingLinks = 0;
+  for (const d of deals) {
+    const set = urlsByCompany.get(d.company.toLowerCase());
+    if (set.size >= 1 && !d.companyUrl) missingSiblingLinks++;
+  }
+  const urlVariantCompanies = [...urlsByCompany.entries()].filter(([, set]) => set.size > 1).length;
+  check(
+    'company links propagated to every row of the same company',
+    missingSiblingLinks === 0,
+    missingSiblingLinks ? `${missingSiblingLinks} rows missing a sibling link` : `${urlVariantCompanies} companies link differently across Notion weeks (kept as authored)`,
+  );
+
   // -------------------------------------------------------------------------
   // 4. Coverage / data-loss audit
   // -------------------------------------------------------------------------
@@ -219,10 +260,75 @@ async function main() {
   }
 
   // -------------------------------------------------------------------------
+  // 5. Entrackr gap backfill (src/data/entrackr-gap.json)
+  // -------------------------------------------------------------------------
+  check('gap: entrackr-gap.json readable', !!gap, gapReadError ?? `${gap?.months?.length ?? 0} months`);
+  if (gap) {
+    const gm = gap.meta ?? {};
+    const gmonths = Array.isArray(gap.months) ? gap.months : [];
+    const gweeks = Array.isArray(gap.weeks) ? gap.weeks : [];
+    check('gap: source is Entrackr with source index URL', gm.source === 'Entrackr' && /^https:\/\/entrackr\.com\//.test(gm.sourceIndexUrl ?? ''), gm.sourceIndexUrl ?? '');
+    check('gap: fetchedAt is a valid timestamp', !Number.isNaN(Date.parse(gm.fetchedAt ?? '')), gm.fetchedAt ?? '');
+    check(
+      'gap: 5 months present (Jul–Nov 2026, sorted)',
+      gmonths.length === 5 && gmonths.every((m, i) => m.month === `2026-${String(i + 7).padStart(2, '0')}`),
+      gmonths.map((m) => m.month).join(', '),
+    );
+    let mErr = 0;
+    for (const m of gmonths) {
+      if (!(m.totalM > 0) || !(m.deals > 0) || !m.label || !/^https:\/\/entrackr\.com\//.test(m.sourceUrl ?? '')) mErr++;
+    }
+    check('gap: every month has total, deal count and Entrackr source URL', mErr === 0, mErr ? `${mErr} invalid` : 'ok');
+    const mSum = round2(gmonths.reduce((s, m) => s + m.totalM, 0));
+    const mDeals = gmonths.reduce((s, m) => s + m.deals, 0);
+    check('gap: month totals match meta', Math.abs(mSum - (gm.monthsTotalM ?? -1)) < 0.05 && mDeals === gm.monthsDeals, `$${mSum}M · ${mDeals} deals`);
+    let splitErr = 0;
+    for (const m of gmonths) {
+      if (m.growthM != null && m.earlyM != null && Math.abs(m.growthM + m.earlyM - m.totalM) > 0.5) splitErr++;
+    }
+    check('gap: growth + early splits reconcile to month totals where published', splitErr === 0, splitErr ? `${splitErr} mismatch(es)` : 'ok');
+    const sep = gmonths.find((m) => m.month === '2026-09');
+    const jul = gmonths.find((m) => m.month === '2026-07');
+    const aug = gmonths.find((m) => m.month === '2026-08');
+    const q3 = sep?.q3;
+    check(
+      'gap: September is derived from the Q3 report and reconciles',
+      !!sep?.derived && !!jul && !!aug && !!q3 &&
+        Math.abs(q3.totalM - jul.totalM - aug.totalM - sep.totalM) < 0.05 &&
+        q3.deals - jul.deals - aug.deals === sep.deals,
+      sep ? `Sep $${sep.totalM}M · ${sep.deals} deals (Q3 − Jul − Aug)` : 'missing',
+    );
+    let wErr = 0;
+    let overlapErr = 0;
+    gweeks.forEach((w, i) => {
+      if (
+        !isIsoDate(w.startDate) || !isIsoDate(w.endDate) || w.startDate > w.endDate ||
+        !(w.totalM > 0) || !(w.deals > 0) || !/^https:\/\/entrackr\.com\//.test(w.sourceUrl ?? '')
+      ) wErr++;
+      if (w.startDate < (gm.gapFrom ?? '') || w.endDate > (gm.gapTo ?? '')) wErr++;
+      if (i > 0 && w.startDate <= gweeks[i - 1].endDate) overlapErr++;
+    });
+    check(
+      'gap: weekly editions valid, sorted, non-overlapping and inside the gap window',
+      wErr === 0 && overlapErr === 0 && gweeks.length === gm.weeklyEditions,
+      `${gweeks.length} weeks${wErr ? ` · ${wErr} invalid` : ''}${overlapErr ? ` · ${overlapErr} overlaps` : ''}`,
+    );
+    const wSum = round2(gweeks.reduce((s, w) => s + w.totalM, 0));
+    const wDeals = gweeks.reduce((s, w) => s + w.deals, 0);
+    check('gap: weekly totals match meta', Math.abs(wSum - (gm.weeksTotalM ?? -1)) < 0.05 && wDeals === gm.weeksDeals, `$${wSum}M · ${wDeals} deals`);
+    const notionOverlaps = gweeks.filter((g) => weeks.some((w) => g.startDate <= w.endDate && g.endDate >= w.startDate));
+    check('gap: Entrackr weeks do not overlap Notion weeks (no double counting)', notionOverlaps.length === 0, notionOverlaps.length ? `${notionOverlaps.length} overlap(s)` : 'ok');
+    const notionGap = coverage?.gaps?.[0];
+    check('gap: window matches the Notion coverage gap', !!notionGap && notionGap.fromDate === gm.gapFrom && notionGap.toDate === gm.gapTo, notionGap ? `${notionGap.fromDate} – ${notionGap.toDate}` : 'no Notion gap');
+    const missing = gm.missingWeeklyEditions ?? [];
+    check('gap: unpublished weekly editions are recorded', Array.isArray(missing) && missing.length >= 1 && missing.every((x) => /^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/.test(x)), missing.join(', ') || 'none');
+  }
+
+  // -------------------------------------------------------------------------
   // Report
   // -------------------------------------------------------------------------
   const pad = Math.max(...results.map((r) => r.name.length)) + 2;
-  console.log('\nDATA TEST REPORT — src/data/funding.json');
+  console.log('\nDATA TEST REPORT — src/data/funding.json + src/data/entrackr-gap.json');
   console.log('─'.repeat(Math.min(100, pad + 58)));
   for (const r of results) {
     console.log(`${r.pass ? '✓' : '✗'} ${r.name.padEnd(pad)} ${r.detail}`);
@@ -244,6 +350,11 @@ async function main() {
     if (coverage.rowAudit?.duplicates) {
       informational.push(`Duplicate Notion rows removed: ${coverage.rowAudit.duplicates}`);
     }
+  }
+  if (gap?.meta) {
+    informational.push(
+      `Entrackr gap backfill: ${gap.months?.length ?? 0} months ($${(gap.meta.monthsTotalM / 1000).toFixed(2)}B · ${gap.meta.monthsDeals} deals) + ${gap.weeks?.length ?? 0} weekly editions (no edition ${gap.meta.missingWeeklyEditions?.join(', ') || 'missing'})`,
+    );
   }
   for (const line of informational) console.log(`ℹ ${line}`);
   console.log(

@@ -25,7 +25,11 @@ funding activity**, sourced from the public Notion database
 | **Company tracker** | Repeat raisers / follow-on activity: rounds, total raised, avg round, first/latest round, latest stage, focus, hub. |
 
 Global pill filters (period preset, stage, macro sector, hub, company search)
-scope every chart, tile and table on the page.
+scope every chart, tile and table on the page. Company names link to the
+website URLs stored as hyperlinks on the Notion "Company" cells (2,235 of 2,258
+deals; 7 recovered by propagating sibling rows, 2 fixed up with `https://`), and
+are clickable in the deal tables, latest-week list, weekly largest round and
+sector leaderboard.
 
 ## Data pipeline & tests
 
@@ -47,11 +51,14 @@ the post-scrape audit finds any problem:
 - timeline gaps (>10 days between deal-bearing weeks) and missing week numbers
   are recorded in `meta.coverage` and surfaced in the UI.
 
-`scripts/verify-data.mjs` is a 30-check test suite over the written snapshot:
-meta/count totals, per-week counts & amounts, deal field integrity, week/date
-consistency, duplicates, coverage audit consistency and gap recording.
+`scripts/verify-data.mjs` is a 46-check test suite over both written snapshots
+(`funding.json` + `entrackr-gap.json`): meta/count totals, per-week counts &
+amounts, deal field integrity, week/date consistency, duplicates, coverage
+audit consistency, gap recording, company website-link coverage/integrity and
+the Entrackr backfill (totals, splits, derived September, weekly cadence, no
+overlap with Notion weeks).
 
-### Known source gap (not a scraper bug)
+### Known source gap (not a scraper bug) — backfilled from Entrackr
 
 The public Notion page itself has **23 empty week pages** between `W2 Q2 FY27`
 and `W12 Q3 FY27` (22 blank pages, 1 empty table; `W12 Q2 FY27` was never
@@ -61,6 +68,27 @@ shows a "Source coverage gap" note whenever the selected period touches it, and
 the audit reports it on every run. Also, 16 blank placeholder rows and 2 exact
 duplicate rows (FlexifyMe, WeHouse) in Notion are excluded and documented in
 `meta.coverage.rowAudit`.
+
+**Entrackr backfill (`scripts/fetch-entrackr-gap.mjs` → `src/data/entrackr-gap.json`):**
+Entrackr's [monthly funding reports](https://entrackr.com/monthly-funding-report)
+and weekly roundups publish totals, not deal rows, so the gap is filled with
+clearly-labelled aggregates:
+
+- **Monthly (Jul–Nov 2026):** Jul $662.2M / 85 deals · Aug $955M / 88 · Sep
+  $1,282.8M / 93 (derived from the Q3 2026 report: Q3 ≈ $2.9B / 266 deals minus
+  Jul & Aug) · Oct $677.8M / 108 · Nov $856.84M / 73 → **$4.43B across 447
+  deals**. Each month links to its Entrackr source article in the UI.
+- **Weekly:** 23 Entrackr weekly editions between 6 Jul and 19 Dec 2026
+  ($5.10B / 498 deals); Entrackr published no edition for 19–24 Oct. One edition
+  is dated 13–18 Jul after checking its publication date and previous-week
+  chain (Entrackr had titled it "July 06 – July 11").
+- The Overview shows a **Coverage gap — backfilled from Entrackr** card and
+  renders these figures as grey bars on the monthly and weekly capital charts
+  (with a Notion / Entrackr legend and Source column in the table view). They
+  are never mixed into the Notion deal book, which stays deal-level only.
+- The scraper reconciles every month against Entrackr's own growth/early split,
+  checks the derived September figures against the Q3 report, validates the
+  weekly cadence and ensures Entrackr weeks never overlap Notion weeks.
 
 ## Local development
 
@@ -100,8 +128,10 @@ npm run preview      # serve the production build
 
 ```
 scripts/fetch-notion.mjs     Notion scraper + data-loss audit gate
-scripts/verify-data.mjs      post-scrape test suite (30 checks)
-src/data/funding.json        normalized snapshot (weeks, deals, meta.coverage)
+scripts/fetch-entrackr-gap.mjs  Entrackr monthly/weekly gap backfill (aggregates)
+scripts/verify-data.mjs      post-scrape test suite (46 checks over both files)
+src/data/funding.json        normalized Notion snapshot (weeks, deals, meta.coverage)
+src/data/entrackr-gap.json   Entrackr aggregates for the Jul–Dec 2026 gap
 src/lib/data.ts              types, normalization (stage/sector/hub), filters, aggregations, formatters, CSV
 src/lib/appTypes.ts          view ids & shared view props
 src/components/Charts.tsx    TimeBars, RankBars, StackedColumns, Donut, Heatmap, Sparkline

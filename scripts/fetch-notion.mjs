@@ -183,6 +183,15 @@ function dateOf(prop) {
   return '';
 }
 
+/** Ensure a URL has a scheme (Notion authors sometimes type "www.site.com"). */
+function normalizeHttpUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s)) return s;
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/[^\s]*)?$/i.test(s)) return `https://${s}`;
+  return s;
+}
+
 function parseAmount(raw) {
   if (raw == null) return null;
   const cleaned = String(raw).replace(/[^0-9.\-]/g, '');
@@ -438,13 +447,13 @@ async function main() {
           const deal = {
             id: rid,
             company,
-            companyUrl: companyUrl || '',
+            companyUrl: normalizeHttpUrl(companyUrl),
             amountM,
             series: series || '',
             sector: sector || '',
             hq: hq || '',
             date: date || '',
-            sourceUrl: sourceLink || sourceUrl || '',
+            sourceUrl: normalizeHttpUrl(sourceLink || sourceUrl),
             weekId: week.id,
             week: week.normalizedLabel,
             weekNum: week.weekNum,
@@ -525,6 +534,26 @@ async function main() {
     return (b.amountM ?? 0) - (a.amountM ?? 0);
   });
 
+  // Propagate company website links (the hyperlink on Notion's "Company" cell)
+  // to every row of the same company, so rows where the author omitted the
+  // link still get the hyperlink that exists elsewhere in the Notion database.
+  const urlByCompany = new Map();
+  for (const d of deals) {
+    if (!d.companyUrl) continue;
+    const key = d.company.toLowerCase();
+    if (!urlByCompany.has(key)) urlByCompany.set(key, d.companyUrl);
+  }
+  let companyUrlsPropagated = 0;
+  for (const d of deals) {
+    if (d.companyUrl) continue;
+    const url = urlByCompany.get(d.company.toLowerCase());
+    if (url) {
+      d.companyUrl = url;
+      companyUrlsPropagated += 1;
+    }
+  }
+  const dealsWithCompanyUrl = deals.filter((d) => d.companyUrl).length;
+
   // -------------------------------------------------------------------------
   // Post-scrape audit: coverage, numbering, timeline gaps
   // -------------------------------------------------------------------------
@@ -595,7 +624,13 @@ async function main() {
     }
   }
 
-  const rowAuditComplete = { ...rowAudit, duplicateDetails: duplicateRows, mismatches: rowMismatches };
+  const rowAuditComplete = {
+    ...rowAudit,
+    companyUrlsPropagated,
+    companyUrlCoverage: { withUrl: dealsWithCompanyUrl, total: deals.length },
+    duplicateDetails: duplicateRows,
+    mismatches: rowMismatches,
+  };
   const coverage = {
     totalWeekPages: weekEntries.length,
     activeWeeks: weeks.length,
@@ -621,6 +656,9 @@ async function main() {
   }
   console.log(
     `Notion sizeHint checks    : ${rowMismatches.length === 0 ? 'all weeks match' : `${rowMismatches.length} mismatch(es)`}`,
+  );
+  console.log(
+    `Company website links     : ${dealsWithCompanyUrl}/${deals.length} deals linked (${companyUrlsPropagated} propagated from sibling rows; ${deals.length - dealsWithCompanyUrl} companies have no URL in Notion)`,
   );
   if (missingWeekNumbers.length) {
     console.log(

@@ -45,6 +45,9 @@ jobs:
       - name: Scrape Notion + run data audit
         run: node scripts/fetch-notion.mjs
 
+      - name: Backfill Entrackr gap aggregates
+        run: node scripts/fetch-entrackr-gap.mjs
+
       - name: Verify dataset integrity
         run: node scripts/verify-data.mjs
 
@@ -53,7 +56,7 @@ jobs:
         run: |
           git config user.name "amux-data-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add src/data/funding.json
+          git add src/data/funding.json src/data/entrackr-gap.json
           if git diff --cached --quiet; then
             echo "No dataset changes."
             echo "changed=false" >> "$GITHUB_OUTPUT"

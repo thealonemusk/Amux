@@ -1,4 +1,5 @@
 import rawFunding from '../data/funding.json';
+import entrackrGapRaw from '../data/entrackr-gap.json';
 
 // ---------------------------------------------------------------------------
 // Raw types (shape of src/data/funding.json produced by scripts/fetch-notion.mjs)
@@ -404,8 +405,10 @@ export interface PeriodPreset {
   weekIds: Set<string> | null; // null = all weeks
   priorWeekIds: Set<string> | null;
   priorLabel: string | null;
-  startDate: string;
-  endDate: string;
+  startDate: string; // first Notion week start
+  endDate: string; // last Notion week end
+  windowStart: string; // calendar window implied by the preset (used for gap backfill)
+  windowEnd: string;
 }
 
 function weekSet(weeks: Week[]): Set<string> {
@@ -430,6 +433,8 @@ function buildPeriods(): PeriodPreset[] {
     priorLabel: null,
     startDate: allStart,
     endDate: allEnd,
+    windowStart: '2024-01-01',
+    windowEnd: '2026-12-31',
   });
 
   for (const n of [4, 13, 26, 52]) {
@@ -447,6 +452,8 @@ function buildPeriods(): PeriodPreset[] {
       priorLabel: hasFullPrior ? `prior ${n} weeks` : null,
       startDate: current[0].startDate,
       endDate: current[current.length - 1].endDate,
+      windowStart: current[0].startDate,
+      windowEnd: current[current.length - 1].endDate,
     });
   }
 
@@ -466,6 +473,8 @@ function buildPeriods(): PeriodPreset[] {
       priorLabel: prior.length ? `FY${String(fyNum - 1).padStart(2, '0')}` : null,
       startDate: current[0].startDate,
       endDate: current[current.length - 1].endDate,
+      windowStart: `${2000 + fyNum - 1}-04-01`,
+      windowEnd: `${2000 + fyNum}-03-31`,
     });
   }
 
@@ -474,11 +483,19 @@ function buildPeriods(): PeriodPreset[] {
     WEEKS.map((w) => `${w.fyStartYear}|${w.quarterNum}|${w.quarter}`),
   );
   for (let i = quartersChrono.length - 1; i >= 0; i--) {
-    const [, , qLabel] = quartersChrono[i].split('|');
+    const [fyStartStr, qNumStr, qLabel] = quartersChrono[i].split('|');
+    const qFyStart = Number(fyStartStr);
+    const qNum = Number(qNumStr);
     const current = WEEKS.filter((w) => w.quarter === qLabel);
     const prevParts = i > 0 ? quartersChrono[i - 1].split('|') : null;
     const prevLabel = prevParts ? prevParts[2] : null;
     const prior = prevParts ? WEEKS.filter((w) => w.quarter === prevLabel) : [];
+    // Indian fiscal quarters: Q1 Apr–Jun, Q2 Jul–Sep, Q3 Oct–Dec, Q4 Jan–Mar (+1 year).
+    const qStartMonth = [4, 7, 10, 1][qNum - 1];
+    const qStartYear = qNum === 4 ? qFyStart + 1 : qFyStart;
+    const qEndMonth = [6, 9, 12, 3][qNum - 1];
+    const qEndYear = qNum === 4 ? qFyStart + 1 : qFyStart;
+    const lastDay = new Date(Date.UTC(qEndYear, qEndMonth, 0)).getUTCDate();
     presets.push({
       id: `q:${qLabel}`,
       label: qLabel,
@@ -488,6 +505,8 @@ function buildPeriods(): PeriodPreset[] {
       priorLabel: prior.length ? prevLabel : null,
       startDate: current[0].startDate,
       endDate: current[current.length - 1].endDate,
+      windowStart: `${qStartYear}-${String(qStartMonth).padStart(2, '0')}-01`,
+      windowEnd: `${qEndYear}-${String(qEndMonth).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`,
     });
   }
 
@@ -667,6 +686,8 @@ export interface TimeBucket {
   value: number; // capital $M
   deals: number;
   avgM: number | null;
+  startDate: string; // chronological sort key (ISO date)
+  external?: boolean; // true = Entrackr gap aggregate, not a Notion row
 }
 
 export type Granularity = 'week' | 'month' | 'quarter';
@@ -725,6 +746,7 @@ export function bucketTime(
         value: row.value,
         deals: row.deals,
         avgM: row.priced ? row.value / row.priced : null,
+        startDate: w.startDate,
       };
     });
   }
@@ -756,6 +778,7 @@ export function bucketTime(
           value: row.value,
           deals: row.deals,
           avgM: row.priced ? row.value / row.priced : null,
+          startDate: `${key}-01`,
         };
       });
   }
@@ -789,15 +812,21 @@ export function bucketTime(
       const [yb, qb] = b[0].split('|').map(Number);
       return ya - yb || qa - qb;
     })
-    .map(([key, row]) => ({
-      key,
-      label: row.q,
-      axisLabel: row.q,
-      sub: row.start ? weekRangeLabel(row.start, row.end) : row.q,
-      value: row.value,
-      deals: row.deals,
-      avgM: row.priced ? row.value / row.priced : null,
-    }));
+    .map(([key, row]) => {
+      const [qy, qq] = key.split('|').map(Number);
+      const qMonth = [4, 7, 10, 1][qq - 1];
+      const qYear = qq === 4 ? qy + 1 : qy;
+      return {
+        key,
+        label: row.q,
+        axisLabel: row.q,
+        sub: row.start ? weekRangeLabel(row.start, row.end) : row.q,
+        value: row.value,
+        deals: row.deals,
+        avgM: row.priced ? row.value / row.priced : null,
+        startDate: `${qYear}-${String(qMonth).padStart(2, '0')}-01`,
+      };
+    });
 }
 
 /** Week-level rollup of a deal slice, ascending by week start. */
@@ -1113,4 +1142,161 @@ export function stageBucketColorVar(bucket: StageBucket): string {
   const i = STAGE_BUCKETS.indexOf(bucket);
   if (i < 0 || i >= 6) return 'var(--series-other)';
   return `var(--series-${i + 1})`;
+}
+
+
+// ---------------------------------------------------------------------------
+// Entrackr gap backfill (aggregates only — see scripts/fetch-entrackr-gap.mjs)
+// ---------------------------------------------------------------------------
+
+interface RawGapMonth {
+  month: string; // YYYY-MM
+  label: string;
+  totalM: number;
+  deals: number;
+  growthDeals: number | null;
+  growthM: number | null;
+  earlyDeals: number | null;
+  earlyM: number | null;
+  undisclosedDeals: number | null;
+  derived: boolean;
+  sourceUrl: string;
+  sourceTitle: string;
+  note: string | null;
+  altSourceUrl?: string;
+}
+
+interface RawGapWeek {
+  id: string;
+  startDate: string;
+  endDate: string;
+  label: string;
+  totalM: number;
+  deals: number;
+  sourceUrl: string;
+  sourceTitle: string;
+  publishedAt: string | null;
+  dateNote: string | null;
+}
+
+interface RawEntrackrGap {
+  meta: {
+    source: string;
+    sourceIndexUrl: string;
+    fetchedAt: string;
+    gapFrom: string;
+    gapTo: string;
+    granularity: string;
+    monthsTotalM: number;
+    monthsDeals: number;
+    weeksTotalM: number;
+    weeksDeals: number;
+    weeklyEditions: number;
+    missingWeeklyEditions: string[];
+    note: string;
+  };
+  months: RawGapMonth[];
+  weeks: RawGapWeek[];
+}
+
+const ENTRACKR = entrackrGapRaw as unknown as RawEntrackrGap;
+export type GapMonth = RawGapMonth;
+export type GapWeek = RawGapWeek;
+export const GAP_MONTHS: GapMonth[] = ENTRACKR.months;
+export const GAP_WEEKS: GapWeek[] = ENTRACKR.weeks;
+export const GAP_META = ENTRACKR.meta;
+
+function monthStart(month: string): string {
+  return `${month}-01`;
+}
+
+function monthEnd(month: string): string {
+  const [y, m] = month.split('-').map(Number);
+  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+}
+
+/** Entrackr gap data is aggregate-only, so it only applies when no deal-level filter is active. */
+export function gapCoverageApplies(filters: Filters): boolean {
+  return (
+    filters.stage === 'all' &&
+    filters.sector === 'all' &&
+    filters.city === 'all' &&
+    !filters.search.trim()
+  );
+}
+
+/** Entrackr months whose calendar month overlaps the preset's window. */
+export function gapMonthsForPeriod(period: PeriodPreset): GapMonth[] {
+  return GAP_MONTHS.filter(
+    (m) => monthStart(m.month) <= period.windowEnd && monthEnd(m.month) >= period.windowStart,
+  );
+}
+
+/** Entrackr weekly editions fully inside the preset's window. */
+export function gapWeeksForPeriod(period: PeriodPreset): GapWeek[] {
+  return GAP_WEEKS.filter(
+    (w) => w.startDate >= period.windowStart && w.endDate <= period.windowEnd,
+  );
+}
+
+/** Entrackr aggregates as chart buckets (marked external). */
+export function externalTimeBuckets(gran: 'week' | 'month', period: PeriodPreset): TimeBucket[] {
+  if (gran === 'month') {
+    return gapMonthsForPeriod(period).map((m) => {
+      const [y, mm] = m.month.split('-').map(Number);
+      return {
+        key: `entrackr:${m.month}`,
+        label: m.label,
+        axisLabel: `${MONTHS_SHORT[mm - 1]} '${String(y).slice(2)}`,
+        sub: `Entrackr monthly report · ${fmtInt(m.deals)} deals${m.derived ? ' · derived from Q3 report' : ''}`,
+        value: m.totalM,
+        deals: m.deals,
+        avgM: m.deals ? m.totalM / m.deals : null,
+        startDate: monthStart(m.month),
+        external: true,
+      };
+    });
+  }
+  return gapWeeksForPeriod(period).map((w) => {
+    const d = parseDateUTC(w.startDate);
+    return {
+      key: w.id,
+      label: w.label,
+      axisLabel: `${d.getUTCDate()} ${MONTHS_SHORT[d.getUTCMonth()]} '${String(d.getUTCFullYear()).slice(2)}`,
+      sub: `Entrackr weekly report · ${fmtInt(w.deals)} deals`,
+      value: w.totalM,
+      deals: w.deals,
+      avgM: w.deals ? w.totalM / w.deals : null,
+      startDate: w.startDate,
+      external: true,
+    };
+  });
+}
+
+/**
+ * Capital series for the main chart. For week/month granularity, fills the
+ * Notion gap with Entrackr aggregates (external: true) when no deal-level
+ * dimension filter is active. External months replace any partial Notion month
+ * (e.g. July 2026 only has the last days of W1 Q2 FY27 in Notion).
+ */
+export function capitalSeries(
+  gran: Granularity,
+  deals: Deal[],
+  period: PeriodPreset,
+  filters: Filters,
+): TimeBucket[] {
+  const base = bucketTime(deals, gran, period.weekIds);
+  if (gran === 'quarter' || !gapCoverageApplies(filters)) return base;
+  const ext = externalTimeBuckets(gran, period);
+  if (!ext.length) return base;
+  let kept = base;
+  if (gran === 'month') {
+    const covered = new Set(ext.map((b) => b.key.replace('entrackr:', '')));
+    kept = base.filter((b) => !(b.key.length === 7 && covered.has(b.key)));
+  }
+  return [...kept, ...ext].sort(
+    (a, b) =>
+      a.startDate.localeCompare(b.startDate) ||
+      Number(Boolean(a.external)) - Number(Boolean(b.external)),
+  );
 }

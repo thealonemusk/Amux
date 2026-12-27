@@ -3,14 +3,21 @@ import type { ReactNode } from 'react';
 import type { ViewProps } from '../lib/appTypes';
 import {
   bucketTime,
+  capitalSeries,
   deltaRatio,
   dealsToCsv,
   downloadCsv,
   fmtCapital,
   fmtDate,
+  fmtDateTime,
+  fmtDateShort,
   fmtDealAmount,
   fmtInt,
   fmtPct,
+  gapCoverageApplies,
+  gapMonthsForPeriod,
+  GAP_META,
+  GAP_WEEKS,
   rankBy,
   rollupWeeks,
   sizeDistribution,
@@ -122,7 +129,10 @@ export default function Overview({
       : period.label;
 
   const weekly = useMemo(() => bucketTime(scopeDeals, 'week', period.weekIds), [scopeDeals, period]);
-  const timeData = useMemo(() => bucketTime(scopeDeals, gran, period.weekIds), [scopeDeals, gran, period]);
+  const timeData = useMemo(
+    () => capitalSeries(gran, scopeDeals, period, filters),
+    [scopeDeals, gran, period, filters],
+  );
   const avgWindow = gran === 'week' ? 4 : gran === 'month' ? 3 : 2;
   const avgLabel = gran === 'week' ? '4-wk avg' : gran === 'month' ? '3-mo avg' : '2-qtr avg';
   const avgSeries = useMemo<(number | null)[]>(() => {
@@ -134,6 +144,12 @@ export default function Overview({
       return sum / avgWindow;
     });
   }, [timeData, avgWindow]);
+
+  const hasExternal = timeData.some((b) => b.external);
+  const gapMonths = useMemo(() => gapMonthsForPeriod(period), [period]);
+  const gapMonthsTotalM = gapMonths.reduce((a, m) => a + m.totalM, 0);
+  const gapMonthsDeals = gapMonths.reduce((a, m) => a + m.deals, 0);
+  const gapExtWeekly = !gapCoverageApplies(filters) ? 0 : gran === 'week' ? timeData.filter((b) => b.external).length : 0;
 
   const stageSlices = useMemo(
     () =>
@@ -187,6 +203,7 @@ export default function Overview({
     value: b.capitalM,
     deals: b.deals,
     avgM: b.deals ? b.capitalM / b.deals : null,
+    startDate: b.label,
   }));
 
   const rollups = useMemo(() => rollupWeeks(scopeDeals, period.weekIds), [scopeDeals, period]);
@@ -322,20 +339,38 @@ export default function Overview({
               ))}
             </div>
           }
+          footnote={
+            hasExternal
+              ? 'Grey bars are Entrackr totals covering the Notion gap (Jul–Nov 2026 by month; 23 weekly editions, none published for 19–24 Oct). The rolling average includes them. Source: Entrackr monthly & weekly funding reports.'
+              : undefined
+          }
           tableView={
             <SimpleTable
-              columns={['Period', 'Capital', 'Deals', 'Avg ticket', avgLabel]}
-              align={['left', 'right', 'right', 'right', 'right']}
+              columns={['Period', 'Capital', 'Deals', 'Avg ticket', avgLabel, 'Source']}
+              align={['left', 'right', 'right', 'right', 'right', 'left']}
               rows={timeData.map((b, i) => [
                 b.label,
                 fmtCapital(b.value),
                 fmtInt(b.deals),
                 fmtCapital(b.avgM),
                 avgSeries[i] != null ? fmtCapital(avgSeries[i]) : '—',
+                b.external ? 'Entrackr' : 'Notion',
               ])}
             />
           }
         >
+          {hasExternal && (
+            <div className="legend" aria-label="Data source legend">
+              <span className="legend-item">
+                <span className="legend-swatch" style={{ background: 'var(--series-1)' }} />
+                Notion deal data
+              </span>
+              <span className="legend-item">
+                <span className="legend-swatch" style={{ background: 'var(--series-external)' }} />
+                Entrackr gap aggregates
+              </span>
+            </div>
+          )}
           <TimeBars data={timeData} avgWindow={avgWindow} avgLabel={avgLabel} />
         </ChartCard>
 
@@ -398,9 +433,21 @@ export default function Overview({
                 {latestDeals.map((d, i) => (
                   <div className="latest-deal" key={d.id}>
                     <span className="ld-rank">{i + 1}</span>
-                    <span className="ld-company" title={d.company}>
-                      {d.company}
-                    </span>
+                    {d.companyUrl ? (
+                      <a
+                        className="ld-company ld-link"
+                        href={d.companyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`Open ${d.company} website`}
+                      >
+                        {d.company}
+                      </a>
+                    ) : (
+                      <span className="ld-company" title={d.company}>
+                        {d.company}
+                      </span>
+                    )}
                     <span className="ld-stage" title={d.series || 'Undisclosed'}>
                       {d.series || 'Undisclosed'}
                     </span>
@@ -420,6 +467,83 @@ export default function Overview({
           )}
         </section>
       </div>
+
+      {/* Entrackr backfill for the Notion coverage gap */}
+      {gapMonths.length > 0 && (
+        <section className="card gap-card">
+          <div className="card-head">
+            <div className="card-head-text">
+              <h2 className="card-title">Coverage gap — backfilled from Entrackr</h2>
+              <p className="card-sub">
+                Monthly totals from Entrackr&apos;s funding reports for the window where the Notion
+                weekly pages are empty. Deal-level rows are not published by Entrackr, so the deal
+                book stays Notion-only; grey bars on the monthly and weekly charts use these figures.
+              </p>
+            </div>
+            <div className="card-tools">
+              <a
+                className="btn btn-sm"
+                href={GAP_META.sourceIndexUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Entrackr reports
+                <IconArrowUpRight size={13} />
+              </a>
+            </div>
+          </div>
+          <div className="card-body">
+            <div className="gap-months">
+              {gapMonths.map((m) => (
+                <div className="gap-month" key={m.month}>
+                  <div className="gap-month-top">
+                    <span className="gap-month-label">{m.label}</span>
+                    {m.derived && (
+                      <span className="gap-tag" title={m.note ?? 'Derived from the Q3 report'}>
+                        derived
+                      </span>
+                    )}
+                  </div>
+                  <span className="gap-month-val">{fmtCapital(m.totalM)}</span>
+                  <span className="gap-month-deals">{fmtInt(m.deals)} deals</span>
+                  <a
+                    className="gap-month-link"
+                    href={m.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={m.sourceTitle}
+                  >
+                    Entrackr report
+                    <IconArrowUpRight size={12} />
+                  </a>
+                </div>
+              ))}
+              <div className="gap-summary">
+                <span className="gap-summary-lab">
+                  Backfilled · {gapMonths.length} month{gapMonths.length > 1 ? 's' : ''} in window
+                </span>
+                <span className="gap-summary-val">{fmtCapital(gapMonthsTotalM)}</span>
+                <span className="gap-summary-deals">{fmtInt(gapMonthsDeals)} deals</span>
+                <span className="gap-summary-note">
+                  {GAP_WEEKS.length} Entrackr weekly editions cover the rest of the weekly view
+                  {GAP_META.missingWeeklyEditions.length
+                    ? ` (none published for ${GAP_META.missingWeeklyEditions
+                        .map((w) => {
+                          const [a, b] = w.split('..');
+                          return `${fmtDateShort(a)}–${fmtDateShort(b)}`;
+                        })
+                        .join(', ')})`
+                    : ''}
+                  {gran === 'week' && gapExtWeekly > 0
+                    ? ` · ${gapExtWeekly} shown in this window`
+                    : ''}
+                  . Fetched {fmtDateTime(GAP_META.fetchedAt)}.
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Three breakdown cards */}
       <div className="grid grid-3">
