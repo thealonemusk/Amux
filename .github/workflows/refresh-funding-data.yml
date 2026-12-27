@@ -26,12 +26,17 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     steps:
+      # NOTE: this repository uses Git's SHA-256 object format, which
+      # actions/checkout does not support yet (it initialises a SHA-1 repo and
+      # fails with "mismatched algorithms: client sha1; server sha256").
+      # A plain shallow clone negotiates SHA-256 automatically and also keeps
+      # the token URL as origin so the later `git push` can write back.
       - name: Checkout
-        uses: actions/checkout@v5
-        with:
-          # Fetch the branch tip explicitly — avoids a race fetching the push SHA.
-          ref: main
-          fetch-depth: 1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 --branch main \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
 
       - name: Setup Node
         uses: actions/setup-node@v5
