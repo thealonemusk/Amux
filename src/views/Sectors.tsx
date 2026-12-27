@@ -302,19 +302,7 @@ export default function Sectors({ filters, setFilters, goTo, scopeDeals, scopeSu
                     <td className="nowrap">
                       {r.largest ? (
                         <>
-                          {r.largest.companyUrl ? (
-                            <a
-                              className="lb-company"
-                              href={r.largest.companyUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title={`Open ${r.largest.company} website`}
-                            >
-                              {r.largest.company}
-                            </a>
-                          ) : (
-                            <span className="lb-company">{r.largest.company}</span>
-                          )}
+                          <span className="lb-company">{r.largest.company}</span>
                           <span className="lb-amount tab-num">{fmtDealAmount(r.largest.amountM)}</span>
                         </>
                       ) : (

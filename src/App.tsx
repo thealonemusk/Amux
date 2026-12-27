@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   applyFilters,
-  DATA_GAPS,
   DEALS,
   DEFAULT_FILTERS,
   fmtDateTime,
-  fmtDate,
   fmtInt,
   getPeriod,
   META,
@@ -16,7 +14,7 @@ import type { Filters } from './lib/data';
 import { VIEW_META } from './lib/appTypes';
 import type { ViewId, ViewProps } from './lib/appTypes';
 import { FilterBar } from './components/FilterBar';
-import { BrandMark, IconInfo, IconMoon, IconNotion, IconSun } from './components/Icons';
+import { BrandMark, IconMoon, IconNotion, IconSun } from './components/Icons';
 import Overview from './views/Overview';
 import DealBook from './views/DealBook';
 import WeeklyPulse from './views/WeeklyPulse';
@@ -82,10 +80,6 @@ export default function App() {
   };
 
   const snapshotDate = fmtDateTime(META.generatedAt);
-  // Show the source-coverage note whenever the selected period touches a gap.
-  const activeGaps = DATA_GAPS.filter(
-    (g) => period.startDate <= g.toDate && period.endDate >= g.fromDate,
-  );
 
   return (
     <div className="plane">
@@ -154,24 +148,6 @@ export default function App() {
           resultCapitalM={scopeSummary.totalM}
         />
 
-        {activeGaps.length > 0 && (
-          <div className="data-note" role="note">
-            <IconInfo size={15} />
-            <span>
-              <strong>Source coverage gap:</strong>{' '}
-              {activeGaps.map((g, i) => (
-                <span key={g.fromDate}>
-                  {i > 0 ? ' ' : ''}
-                  {g.emptyWeeks} weekly pages in the Notion source are empty ({fmtDate(g.fromDate)} –{' '}
-                  {fmtDate(g.toDate)}). Monthly totals for Jul–Nov 2026 are backfilled from
-                  Entrackr reports (see the coverage card); deal-level rows for the gap are not
-                  published.
-                </span>
-              ))}
-            </span>
-          </div>
-        )}
-
         <main className="content" id="main">
           {view === 'overview' && <Overview {...viewProps} />}
           {view === 'deals' && <DealBook {...viewProps} />}
@@ -188,12 +164,12 @@ export default function App() {
 
         <footer className="page-footer">
           <span>
-            <strong>Amux</strong> — India&apos;s venture funding monitor · Source:{' '}
+            <strong>Amux</strong> — India&apos;s venture funding monitor · Sources:{' '}
             <a href={META.sourceUrl} target="_blank" rel="noopener noreferrer">
               Weekly Funding Updates
             </a>{' '}
-            (Notion) · {fmtInt(META.dealCount)} Indian startup deals across {fmtInt(META.weekCount)}{' '}
-            active weeks · {META.emptyWeekCount} empty/incomplete weeks in source excluded
+            (Notion) &amp; Entrackr weekly funding reports · {fmtInt(META.dealCount)} Indian startup
+            deals across {fmtInt(META.weekCount)} weeks
           </span>
         </footer>
       </div>

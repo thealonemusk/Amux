@@ -196,7 +196,7 @@ export function FilterBar({ filters, onChange, period, resultCount, resultCapita
       )}
 
       <div className="filter-summary" aria-live="polite">
-        <strong>{fmtInt(resultCount)}</strong> Indian deals
+        <strong>{fmtInt(resultCount)}</strong> Indian {resultCount === 1 ? 'deal' : 'deals'}
         <span className="dot-sep">·</span>
         <strong>{fmtCapital(resultCapitalM)}</strong> deployed
       </div>

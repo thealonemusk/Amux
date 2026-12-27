@@ -45,7 +45,7 @@ jobs:
       - name: Scrape Notion + run data audit
         run: node scripts/fetch-notion.mjs
 
-      - name: Backfill Entrackr gap aggregates
+      - name: Merge Entrackr weekly reports (backfill + new editions)
         run: node scripts/fetch-entrackr-gap.mjs
 
       - name: Verify dataset integrity

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Deal } from '../lib/data';
-import { fmtDate, fmtDealAmount, fmtInt, STAGE_ORDER } from '../lib/data';
+import { dealUnits, fmtDate, fmtDealAmount, fmtInt, STAGE_ORDER } from '../lib/data';
 import {
   IconArrowUpRight,
   IconChevronLeft,
@@ -85,6 +85,7 @@ export function DealTable({
   }, [deals, sort]);
 
   const total = sorted.length;
+  const unitsTotal = useMemo(() => deals.reduce((s, d) => s + dealUnits(d), 0), [deals]);
   const pageCount = Math.max(1, Math.ceil(total / size));
   const safePage = Math.min(page, pageCount);
   const start = paginated ? (safePage - 1) * size : 0;
@@ -163,18 +164,13 @@ export function DealTable({
                     case 'company':
                       return (
                         <td key={col} className="co-cell">
-                          {d.companyUrl ? (
-                            <a
-                              className="co-link"
-                              href={d.companyUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title={`Open ${d.company} website`}
-                            >
-                              {d.company}
-                            </a>
-                          ) : (
-                            <span className="co-name">{d.company}</span>
+                          <span className="co-name">{d.company}</span>
+                          {d.unnamedDeals != null && (
+                            <span className="unnamed-note">
+                              {d.unnamedDeals > 0
+                                ? `${fmtInt(d.unnamedDeals)} unnamed round${d.unnamedDeals === 1 ? '' : 's'}`
+                                : 'undisclosed amounts'}
+                            </span>
                           )}
                         </td>
                       );
@@ -234,7 +230,13 @@ export function DealTable({
         <div className="table-foot">
           <span className="table-count">
             Showing <strong>{fmtInt(start + 1)}</strong>–<strong>{fmtInt(Math.min(start + size, total))}</strong>{' '}
-            of <strong>{fmtInt(total)}</strong> deals
+            of <strong>{fmtInt(total)}</strong> rows
+            {unitsTotal !== total ? (
+              <>
+                {' '}
+                · <strong>{fmtInt(unitsTotal)}</strong> deals incl. unnamed rounds
+              </>
+            ) : null}
           </span>
           <div className="table-pager">
             <label className="pager-size">

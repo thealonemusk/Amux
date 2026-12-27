@@ -1,0 +1,2607 @@
+{
+  "note": "Curated deal-level backfill for the Notion gap weeks (W2 Q2 FY27 – W12 Q3 FY27, except W4 Q3 FY27), extracted from Entrackr's weekly funding roundups. Amounts in USD millions; INR-crore figures converted at ~Rs 95/USD unless the article states a USD figure. Deals not named in the article are aggregated into one balancing row per week by the merge script so weekly totals match Entrackr's published figures. deal dates use the week start date because weekly roundups do not publish exact dates.",
+  "defaultUsdPerCrore": 9.5,
+  "weeks": [
+    {
+      "label": "W2 Q2 FY27",
+      "weekNum": 2,
+      "quarterNum": 2,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q2 FY27",
+      "startDate": "2026-07-06",
+      "endDate": "2026-07-11",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-july-06-july-11-12155105",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [July 06 - July 11]",
+      "reportedDeals": 18,
+      "reportedTotalM": 70.4,
+      "deals": [
+        {
+          "company": "Elevate Education",
+          "amountM": 17.7,
+          "series": "Series D",
+          "sector": "Edtech",
+          "hq": ""
+        },
+        {
+          "company": "Hakimo Incuspaze",
+          "amountM": 12,
+          "series": "Growth",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Stylework",
+          "amountM": 1,
+          "series": "Pre-Series B",
+          "sector": "Proptech",
+          "hq": ""
+        },
+        {
+          "company": "Aukera",
+          "amountM": 10,
+          "series": "",
+          "sector": "E-Commerce",
+          "hq": ""
+        },
+        {
+          "company": "WizCommerce",
+          "amountM": null,
+          "series": "Series A",
+          "sector": "E-Commerce",
+          "hq": "",
+          "note": "Article states 'Rs 8.3 million' (ambiguous unit); amount left undisclosed."
+        },
+        {
+          "company": "Econovus Packaging",
+          "amountM": 4,
+          "series": "Pre-Series A",
+          "sector": "Packaging",
+          "hq": ""
+        },
+        {
+          "company": "thumpN",
+          "amountM": 3.75,
+          "series": "Pre-Seed",
+          "sector": "Events tech",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W3 Q2 FY27",
+      "weekNum": 3,
+      "quarterNum": 2,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q2 FY27",
+      "startDate": "2026-07-13",
+      "endDate": "2026-07-18",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-july-06-july-11-12176124",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [July 06 - July 11] (published 18 Jul; actually the 13–18 Jul week)",
+      "reportedDeals": 19,
+      "reportedTotalM": 271,
+      "deals": [
+        {
+          "company": "Emergent",
+          "amountM": 130,
+          "series": "Series C",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Neo Group",
+          "amountM": 36.3,
+          "series": "Series C",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Quick Clean",
+          "amountM": 14,
+          "series": "Series B",
+          "sector": "Consumer services",
+          "hq": ""
+        },
+        {
+          "company": "Vorflux",
+          "amountM": 15,
+          "series": "Seed",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Reo.Dev",
+          "amountM": 11.3,
+          "series": "Series A",
+          "sector": "AI",
+          "hq": "",
+          "note": "Weekly article typo 'Rev.Dev raised Rs 11.3 million'; Entrackr monthly report lists Reo.Dev at $11.3M."
+        },
+        {
+          "company": "E3 Electric AI",
+          "amountM": 10.5,
+          "series": "Series A",
+          "sector": "EV",
+          "hq": ""
+        },
+        {
+          "company": "Circle Health",
+          "amountM": 6,
+          "series": "Series A",
+          "sector": "Healthtech",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W4 Q2 FY27",
+      "weekNum": 4,
+      "quarterNum": 2,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q2 FY27",
+      "startDate": "2026-07-20",
+      "endDate": "2026-07-25",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-july-20-july-25-12196344",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [July 20 - July 25]",
+      "reportedDeals": 16,
+      "reportedTotalM": 164,
+      "deals": [
+        {
+          "company": "Raghu Vamsi Aerospace Group",
+          "amountM": 40,
+          "series": "Series B",
+          "sector": "Aerospace",
+          "hq": ""
+        },
+        {
+          "company": "Veriqus",
+          "amountM": 40,
+          "series": "Series B",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "BusinessNext",
+          "amountM": 40,
+          "series": "Series B",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Plazza",
+          "amountM": 15,
+          "series": "Series A",
+          "sector": "Quick Commerce",
+          "hq": ""
+        },
+        {
+          "company": "CAROL.ai",
+          "amountM": 10,
+          "series": "Series A",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "30 Sundays",
+          "amountM": 6.7,
+          "series": "Pre-Series A",
+          "sector": "Travel tech",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W5 Q2 FY27",
+      "weekNum": 5,
+      "quarterNum": 2,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q2 FY27",
+      "startDate": "2026-07-27",
+      "endDate": "2026-08-01",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-july-27-aug-01-12217797",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [July 27 - Aug 01]",
+      "reportedDeals": 17,
+      "reportedTotalM": 82.2,
+      "deals": [
+        {
+          "company": "Apna Mart",
+          "amountM": 12.7,
+          "series": "Series C",
+          "sector": "Retail",
+          "hq": ""
+        },
+        {
+          "company": "Sid's Farm",
+          "amountM": 8.4,
+          "series": "Pre-Series B",
+          "sector": "Dairy",
+          "hq": "Hyderabad"
+        },
+        {
+          "company": "Arboreal Bioinnovations",
+          "amountM": 24,
+          "series": "Series A",
+          "sector": "Biotech",
+          "hq": ""
+        },
+        {
+          "company": "Aham Housing Finance",
+          "amountM": 10.5,
+          "series": "",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Omega Seiki Mobility",
+          "amountM": 5.3,
+          "series": "",
+          "sector": "EV",
+          "hq": ""
+        },
+        {
+          "company": "Fixxly",
+          "amountM": null,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "Revspot",
+          "amountM": null,
+          "series": "",
+          "sector": "AI",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "SUIND",
+          "amountM": null,
+          "series": "",
+          "sector": "Agritech",
+          "hq": ""
+        },
+        {
+          "company": "House of Student",
+          "amountM": null,
+          "series": "",
+          "sector": "Proptech",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W6 Q2 FY27",
+      "weekNum": 6,
+      "quarterNum": 2,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q2 FY27",
+      "startDate": "2026-08-03",
+      "endDate": "2026-08-08",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-aug-03-aug-08-12241402",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Aug 03 - Aug 08]",
+      "reportedDeals": 28,
+      "reportedTotalM": 383.5,
+      "deals": [
+        {
+          "company": "River Mobility",
+          "amountM": 120,
+          "series": "Series C",
+          "sector": "EV",
+          "hq": ""
+        },
+        {
+          "company": "Leap India",
+          "amountM": 39.1,
+          "series": "Pre-IPO",
+          "sector": "Logistics",
+          "hq": ""
+        },
+        {
+          "company": "Sarvam",
+          "amountM": 74,
+          "series": "Series B",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "BlissClub",
+          "amountM": 16.8,
+          "series": "Series B",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Matel Motion & Energy Solutions",
+          "amountM": 15,
+          "series": "",
+          "sector": "EV",
+          "hq": ""
+        },
+        {
+          "company": "Mintoak",
+          "amountM": 9,
+          "series": "",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "InRisk Labs",
+          "amountM": 27,
+          "series": "Series A",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "HomeRun",
+          "amountM": 12,
+          "series": "Series A",
+          "sector": "Proptech",
+          "hq": ""
+        },
+        {
+          "company": "Mitti Labs",
+          "amountM": 9.5,
+          "series": "",
+          "sector": "Agritech",
+          "hq": ""
+        },
+        {
+          "company": "Pinegap",
+          "amountM": 8,
+          "series": "",
+          "sector": "",
+          "hq": ""
+        },
+        {
+          "company": "Vaaree",
+          "amountM": null,
+          "series": "",
+          "sector": "E-Commerce",
+          "hq": ""
+        },
+        {
+          "company": "GetVantage",
+          "amountM": null,
+          "series": "",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Kaapi Machines",
+          "amountM": null,
+          "series": "",
+          "sector": "F&B",
+          "hq": ""
+        },
+        {
+          "company": "Solinas Integrity",
+          "amountM": null,
+          "series": "",
+          "sector": "Deeptech",
+          "hq": ""
+        },
+        {
+          "company": "Benne",
+          "amountM": null,
+          "series": "",
+          "sector": "",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W7 Q2 FY27",
+      "weekNum": 7,
+      "quarterNum": 2,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q2 FY27",
+      "startDate": "2026-08-10",
+      "endDate": "2026-08-15",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-aug-10-aug-15-12262059",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Aug 10 - Aug 15]",
+      "reportedDeals": 14,
+      "reportedTotalM": 151.5,
+      "deals": [
+        {
+          "company": "Yulu",
+          "amountM": 93,
+          "series": "Series C",
+          "sector": "EV",
+          "hq": ""
+        },
+        {
+          "company": "Bakingo",
+          "amountM": 10.5,
+          "series": "Series B",
+          "sector": "F&B",
+          "hq": ""
+        },
+        {
+          "company": "Centricity",
+          "amountM": 30,
+          "series": "Series A",
+          "sector": "Fintech",
+          "hq": "Gurugram"
+        },
+        {
+          "company": "Discovered Materials",
+          "amountM": 9,
+          "series": "Seed",
+          "sector": "Deeptech",
+          "hq": ""
+        },
+        {
+          "company": "Scrubsy",
+          "amountM": 3,
+          "series": "",
+          "sector": "D2C",
+          "hq": "Gurugram"
+        },
+        {
+          "company": "Ayati Devices",
+          "amountM": 1.5,
+          "series": "Pre-Series A",
+          "sector": "Medtech",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "Wippi",
+          "amountM": null,
+          "series": "",
+          "sector": "Consumer",
+          "hq": ""
+        },
+        {
+          "company": "Lane",
+          "amountM": null,
+          "series": "",
+          "sector": "Mobility",
+          "hq": ""
+        },
+        {
+          "company": "Vecton AI",
+          "amountM": null,
+          "series": "",
+          "sector": "AI",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W8 Q2 FY27",
+      "weekNum": 8,
+      "quarterNum": 2,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q2 FY27",
+      "startDate": "2026-08-17",
+      "endDate": "2026-08-22",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-aug-17-aug-22-12412429",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Aug 17 - Aug 22]",
+      "reportedDeals": 21,
+      "reportedTotalM": 198.33,
+      "deals": [
+        {
+          "company": "Navi",
+          "amountM": 100,
+          "series": "",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "BGauss",
+          "amountM": 11.6,
+          "series": "Series D",
+          "sector": "EV",
+          "hq": ""
+        },
+        {
+          "company": "Butterfly Learnings",
+          "amountM": 6.7,
+          "series": "Pre-Series B",
+          "sector": "Healthtech",
+          "hq": "Mumbai"
+        },
+        {
+          "company": "CtrlS",
+          "amountM": 26.3,
+          "series": "",
+          "sector": "Data centres",
+          "hq": ""
+        },
+        {
+          "company": "NeoGeo",
+          "amountM": 20,
+          "series": "Series A",
+          "sector": "",
+          "hq": ""
+        },
+        {
+          "company": "Rezolv",
+          "amountM": 12.5,
+          "series": "Series A",
+          "sector": "",
+          "hq": ""
+        },
+        {
+          "company": "Peeko",
+          "amountM": 7,
+          "series": "Series A",
+          "sector": "",
+          "hq": ""
+        },
+        {
+          "company": "Lissun",
+          "amountM": 5.05,
+          "series": "Series A",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "DeHaat Honest Farms",
+          "amountM": null,
+          "series": "",
+          "sector": "Agritech",
+          "hq": ""
+        },
+        {
+          "company": "AlgoFET",
+          "amountM": null,
+          "series": "",
+          "sector": "Deeptech",
+          "hq": ""
+        },
+        {
+          "company": "First Coffee",
+          "amountM": null,
+          "series": "",
+          "sector": "F&B",
+          "hq": ""
+        },
+        {
+          "company": "Yantra Packs",
+          "amountM": null,
+          "series": "",
+          "sector": "Packaging",
+          "hq": ""
+        },
+        {
+          "company": "BookMyShow",
+          "amountM": null,
+          "series": "",
+          "sector": "Media",
+          "hq": ""
+        },
+        {
+          "company": "Atravelq",
+          "amountM": null,
+          "series": "",
+          "sector": "Travel tech",
+          "hq": ""
+        },
+        {
+          "company": "Tross",
+          "amountM": null,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "Neuromod Aqua",
+          "amountM": null,
+          "series": "",
+          "sector": "Water",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W9 Q2 FY27",
+      "weekNum": 9,
+      "quarterNum": 2,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q2 FY27",
+      "startDate": "2026-08-24",
+      "endDate": "2026-08-29",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-aug-24-aug-29-12451075",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Aug 24 - Aug 29]",
+      "reportedDeals": 24,
+      "reportedTotalM": 218.69,
+      "deals": [
+        {
+          "company": "Third Wave Coffee",
+          "amountM": 43,
+          "series": "",
+          "sector": "F&B",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "Matter",
+          "amountM": 25,
+          "series": "",
+          "sector": "EV",
+          "hq": "Ahmedabad"
+        },
+        {
+          "company": "Airbound",
+          "amountM": 37,
+          "series": "Series A",
+          "sector": "Aerospace",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "Runable",
+          "amountM": 21,
+          "series": "Series A",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Nexedge Capital",
+          "amountM": 20,
+          "series": "",
+          "sector": "Fintech",
+          "hq": "New Delhi"
+        },
+        {
+          "company": "InstaAstro",
+          "amountM": 12,
+          "series": "Series A",
+          "sector": "Spiritual tech",
+          "hq": "Gurugram"
+        },
+        {
+          "company": "InspeCity",
+          "amountM": null,
+          "series": "",
+          "sector": "Spacetech",
+          "hq": ""
+        },
+        {
+          "company": "Ringg",
+          "amountM": null,
+          "series": "",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Asaya",
+          "amountM": null,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "TrucksUp",
+          "amountM": null,
+          "series": "",
+          "sector": "Logistics",
+          "hq": ""
+        },
+        {
+          "company": "Omega Seiki Mobility",
+          "amountM": null,
+          "series": "",
+          "sector": "EV",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W10 Q2 FY27",
+      "weekNum": 10,
+      "quarterNum": 2,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q2 FY27",
+      "startDate": "2026-08-31",
+      "endDate": "2026-09-05",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-aug-31-sep-05-12495074",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Aug 31 - Sep 05]",
+      "reportedDeals": 25,
+      "reportedTotalM": 303.7,
+      "deals": [
+        {
+          "company": "Slice",
+          "amountM": 100,
+          "series": "",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Ultrahuman",
+          "amountM": 70,
+          "series": "",
+          "sector": "Wearables",
+          "hq": ""
+        },
+        {
+          "company": "SUGAR Cosmetics",
+          "amountM": 15.2,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Comet",
+          "amountM": 10.5,
+          "series": "Series B",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Aeron Systems",
+          "amountM": 4.7,
+          "series": "Pre-Series B",
+          "sector": "Deeptech",
+          "hq": "Pune"
+        },
+        {
+          "company": "Yuma Energy",
+          "amountM": 35,
+          "series": "Series A",
+          "sector": "EV",
+          "hq": ""
+        },
+        {
+          "company": "NextGen Finance",
+          "amountM": 22.6,
+          "series": "",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Cradlewise",
+          "amountM": 12,
+          "series": "Series A",
+          "sector": "Consumer",
+          "hq": ""
+        },
+        {
+          "company": "Kepler Aerospace",
+          "amountM": 8,
+          "series": "Seed",
+          "sector": "Spacetech",
+          "hq": ""
+        },
+        {
+          "company": "Guickly",
+          "amountM": 4.2,
+          "series": "Seed",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Zenergize Technologies",
+          "amountM": 4,
+          "series": "Pre-Series A",
+          "sector": "Deeptech",
+          "hq": ""
+        },
+        {
+          "company": "Minimac Systems",
+          "amountM": null,
+          "series": "",
+          "sector": "Deeptech",
+          "hq": ""
+        },
+        {
+          "company": "Alteon",
+          "amountM": null,
+          "series": "",
+          "sector": "Deeptech",
+          "hq": ""
+        },
+        {
+          "company": "YOGa Clean Air",
+          "amountM": null,
+          "series": "",
+          "sector": "Cleantech",
+          "hq": ""
+        },
+        {
+          "company": "YoLearn.ai",
+          "amountM": null,
+          "series": "",
+          "sector": "Edtech",
+          "hq": ""
+        },
+        {
+          "company": "SpeakX",
+          "amountM": null,
+          "series": "",
+          "sector": "Edtech",
+          "hq": ""
+        },
+        {
+          "company": "Neurotech",
+          "amountM": null,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "BQP",
+          "amountM": null,
+          "series": "",
+          "sector": "Deeptech",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W11 Q2 FY27",
+      "weekNum": 11,
+      "quarterNum": 2,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q2 FY27",
+      "startDate": "2026-09-07",
+      "endDate": "2026-09-12",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-sep-07-sep-12-12523070",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Sep 07 - Sep 12]",
+      "reportedDeals": 23,
+      "reportedTotalM": 356.8,
+      "deals": [
+        {
+          "company": "Popo Global",
+          "amountM": 56,
+          "series": "",
+          "sector": "F&B",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "Nua",
+          "amountM": 50,
+          "series": "Series C",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "HerSpace Manufacturing",
+          "amountM": 40,
+          "series": "",
+          "sector": "Hospitality",
+          "hq": ""
+        },
+        {
+          "company": "Swish",
+          "amountM": 24,
+          "series": "",
+          "sector": "F&B",
+          "hq": ""
+        },
+        {
+          "company": "Carrum Mobility",
+          "amountM": 10,
+          "series": "Series B",
+          "sector": "Mobility",
+          "hq": ""
+        },
+        {
+          "company": "Lickicious",
+          "amountM": 2,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Pixxel",
+          "amountM": 100,
+          "series": "Series C",
+          "sector": "Spacetech",
+          "hq": ""
+        },
+        {
+          "company": "QNu Labs",
+          "amountM": 21.1,
+          "series": "Series A",
+          "sector": "Cybersecurity",
+          "hq": ""
+        },
+        {
+          "company": "Piston",
+          "amountM": 15,
+          "series": "Series A",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Graph AI",
+          "amountM": 13.3,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "Theater",
+          "amountM": 7.9,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Circolife",
+          "amountM": 4.5,
+          "series": "",
+          "sector": "Climate tech",
+          "hq": ""
+        },
+        {
+          "company": "Navana.ai",
+          "amountM": null,
+          "series": "",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Fundly.ai",
+          "amountM": null,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "DigitalPaani",
+          "amountM": null,
+          "series": "",
+          "sector": "Water",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W12 Q2 FY27",
+      "weekNum": 12,
+      "quarterNum": 2,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q2 FY27",
+      "startDate": "2026-09-14",
+      "endDate": "2026-09-19",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-sep-14-sep-19-12551215",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Sep 14 - Sep 19]",
+      "reportedDeals": 17,
+      "reportedTotalM": 61.8,
+      "deals": [
+        {
+          "company": "Flam",
+          "amountM": 40,
+          "series": "Series B",
+          "sector": "Media",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "VerifAIX",
+          "amountM": 5,
+          "series": "Seed",
+          "sector": "Deeptech",
+          "hq": ""
+        },
+        {
+          "company": "DheyaTech",
+          "amountM": 4.5,
+          "series": "Pre-Series A",
+          "sector": "Deeptech",
+          "hq": ""
+        },
+        {
+          "company": "Firi",
+          "amountM": 3,
+          "series": "",
+          "sector": "Quick Commerce",
+          "hq": "Gurugram"
+        },
+        {
+          "company": "UniqYou",
+          "amountM": 1.7,
+          "series": "Seed",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Enlight Metals",
+          "amountM": 1.5,
+          "series": "",
+          "sector": "Metals",
+          "hq": ""
+        },
+        {
+          "company": "TRUE ARTIS",
+          "amountM": 1.2,
+          "series": "Seed",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "Kiddo",
+          "amountM": null,
+          "series": "",
+          "sector": "Quick Commerce",
+          "hq": ""
+        },
+        {
+          "company": "1312 Interactive",
+          "amountM": null,
+          "series": "",
+          "sector": "Gaming",
+          "hq": ""
+        },
+        {
+          "company": "Factrika",
+          "amountM": null,
+          "series": "",
+          "sector": "HR tech",
+          "hq": ""
+        },
+        {
+          "company": "Physioplus Healthcare",
+          "amountM": null,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "Peep Beauty",
+          "amountM": null,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W13 Q2 FY27",
+      "weekNum": 13,
+      "quarterNum": 2,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q2 FY27",
+      "startDate": "2026-09-21",
+      "endDate": "2026-09-26",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-sep-21-sep-26-12577542",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Sep 21 - Sep 26]",
+      "reportedDeals": 17,
+      "reportedTotalM": 188.49,
+      "deals": [
+        {
+          "company": "Ultraviolette",
+          "amountM": 85,
+          "series": "",
+          "sector": "EV",
+          "hq": ""
+        },
+        {
+          "company": "Ema",
+          "amountM": 77,
+          "series": "Series B",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Drivn",
+          "amountM": 4.7,
+          "series": "Seed",
+          "sector": "EV",
+          "hq": ""
+        },
+        {
+          "company": "Disha",
+          "amountM": 4.6,
+          "series": "Series A",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "Rio Health",
+          "amountM": 4.5,
+          "series": "Pre-Series A",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "Sol",
+          "amountM": 4,
+          "series": "",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Definedge",
+          "amountM": null,
+          "series": "",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "ONYA",
+          "amountM": null,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Betterhood",
+          "amountM": null,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "Protein Pantry",
+          "amountM": null,
+          "series": "",
+          "sector": "F&B",
+          "hq": ""
+        },
+        {
+          "company": "TimBuckDo",
+          "amountM": null,
+          "series": "",
+          "sector": "Consumer",
+          "hq": ""
+        },
+        {
+          "company": "MyRx",
+          "amountM": null,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "Indian Walker",
+          "amountM": null,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W1 Q3 FY27",
+      "weekNum": 1,
+      "quarterNum": 3,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q3 FY27",
+      "startDate": "2026-09-28",
+      "endDate": "2026-10-03",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-sep-28-oct-3-12618694",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Sep 28 - Oct 3]",
+      "reportedDeals": 24,
+      "reportedTotalM": 411.46,
+      "deals": [
+        {
+          "company": "Simple Energy",
+          "amountM": 182,
+          "series": "Series C",
+          "sector": "EV",
+          "hq": ""
+        },
+        {
+          "company": "SiMa.ai",
+          "amountM": 150,
+          "series": "",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Balwaan Krishi",
+          "amountM": 10.5,
+          "series": "Series B",
+          "sector": "Agritech",
+          "hq": ""
+        },
+        {
+          "company": "Seeds Fincap",
+          "amountM": 10.5,
+          "series": "",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Blitz",
+          "amountM": 3,
+          "series": "Pre-Series B",
+          "sector": "Quick Commerce",
+          "hq": ""
+        },
+        {
+          "company": "Gravity",
+          "amountM": 15,
+          "series": "",
+          "sector": "Consumer",
+          "hq": ""
+        },
+        {
+          "company": "Arivihan",
+          "amountM": 10,
+          "series": "",
+          "sector": "Edtech",
+          "hq": ""
+        },
+        {
+          "company": "Arovia Consumer",
+          "amountM": 10.5,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Amaani",
+          "amountM": 5,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Bharat Housing Network",
+          "amountM": 5,
+          "series": "",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "EDT",
+          "amountM": null,
+          "series": "",
+          "sector": "",
+          "hq": ""
+        },
+        {
+          "company": "Bangalore Watch Company",
+          "amountM": null,
+          "series": "",
+          "sector": "D2C",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "Alive App",
+          "amountM": null,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "Vytalyou",
+          "amountM": null,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "FIG Living",
+          "amountM": null,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Prodocv AI",
+          "amountM": null,
+          "series": "",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Nudge",
+          "amountM": null,
+          "series": "",
+          "sector": "",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W2 Q3 FY27",
+      "weekNum": 2,
+      "quarterNum": 3,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q3 FY27",
+      "startDate": "2026-10-05",
+      "endDate": "2026-10-10",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-oct-5-oct-10-12662210",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Oct 5 - Oct 10]",
+      "reportedDeals": 28,
+      "reportedTotalM": 113.35,
+      "deals": [
+        {
+          "company": "DailyObjects",
+          "amountM": 35,
+          "series": "Series C",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Beyond Appliances",
+          "amountM": 11.4,
+          "series": "Series B",
+          "sector": "Consumer",
+          "hq": ""
+        },
+        {
+          "company": "NeoGrowth",
+          "amountM": 8.9,
+          "series": "",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Quanfluence",
+          "amountM": 10,
+          "series": "",
+          "sector": "Deeptech",
+          "hq": ""
+        },
+        {
+          "company": "byteXL",
+          "amountM": 9,
+          "series": "",
+          "sector": "Edtech",
+          "hq": ""
+        },
+        {
+          "company": "Sunfox Technologies",
+          "amountM": 7,
+          "series": "Series A",
+          "sector": "Medtech",
+          "hq": ""
+        },
+        {
+          "company": "QpiAI",
+          "amountM": 5.3,
+          "series": "",
+          "sector": "Deeptech",
+          "hq": ""
+        },
+        {
+          "company": "Kisah",
+          "amountM": null,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Zomint",
+          "amountM": null,
+          "series": "",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Desible.ai",
+          "amountM": null,
+          "series": "",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "SuperMush",
+          "amountM": null,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "Gramiyaa",
+          "amountM": null,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "TravClan",
+          "amountM": null,
+          "series": "",
+          "sector": "Travel tech",
+          "hq": ""
+        },
+        {
+          "company": "MoneyTruVa",
+          "amountM": null,
+          "series": "",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Better Nutrition",
+          "amountM": null,
+          "series": "",
+          "sector": "F&B",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W3 Q3 FY27",
+      "weekNum": 3,
+      "quarterNum": 3,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q3 FY27",
+      "startDate": "2026-10-12",
+      "endDate": "2026-10-17",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-oct-12-oct-17-12683867",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Oct 12 - Oct 17]",
+      "reportedDeals": 28,
+      "reportedTotalM": 302.85,
+      "deals": [
+        {
+          "company": "Tessolve Semiconductor",
+          "amountM": 75,
+          "series": "",
+          "sector": "Semiconductor",
+          "hq": ""
+        },
+        {
+          "company": "Boldfit",
+          "amountM": 42.1,
+          "series": "Series B",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "RapidCanvas",
+          "amountM": 29,
+          "series": "",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Scimplify",
+          "amountM": 25,
+          "series": "Strategic",
+          "sector": "Deeptech",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "Origin",
+          "amountM": 20,
+          "series": "",
+          "sector": "Robotics",
+          "hq": ""
+        },
+        {
+          "company": "Nat Habit",
+          "amountM": 15,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "MakeO",
+          "amountM": 9.5,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "CapGrid",
+          "amountM": 4.87,
+          "series": "Pre-Series B",
+          "sector": "Manufacturing",
+          "hq": ""
+        },
+        {
+          "company": "Mesa School of Business",
+          "amountM": 11.6,
+          "series": "Series A",
+          "sector": "Edtech",
+          "hq": ""
+        },
+        {
+          "company": "Confido Health",
+          "amountM": 12.5,
+          "series": "Series A",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "Spill Games",
+          "amountM": 10.5,
+          "series": "Series A",
+          "sector": "Gaming",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "Clueso",
+          "amountM": 10,
+          "series": "",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Parallel Loop",
+          "amountM": 6.6,
+          "series": "Seed",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Shamrock AI",
+          "amountM": 5,
+          "series": "Seed",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "NuSynth Technologies",
+          "amountM": 4,
+          "series": "Seed",
+          "sector": "Deeptech",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "Bower School of Entrepreneurship",
+          "amountM": null,
+          "series": "",
+          "sector": "Edtech",
+          "hq": ""
+        },
+        {
+          "company": "ThinkMetal",
+          "amountM": null,
+          "series": "",
+          "sector": "Manufacturing",
+          "hq": ""
+        },
+        {
+          "company": "RevRag AI",
+          "amountM": null,
+          "series": "",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Circle",
+          "amountM": null,
+          "series": "",
+          "sector": "E-Commerce",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W5 Q3 FY27",
+      "weekNum": 5,
+      "quarterNum": 3,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q3 FY27",
+      "startDate": "2026-10-26",
+      "endDate": "2026-10-31",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-oct-26-oct-31-12770310",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Oct 26 - Oct 31]",
+      "reportedDeals": 28,
+      "reportedTotalM": 115,
+      "deals": [
+        {
+          "company": "Simplismart",
+          "amountM": 14,
+          "series": "",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Live2.ai",
+          "amountM": 14,
+          "series": "",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Troovy",
+          "amountM": 11.5,
+          "series": "Series B",
+          "sector": "F&B",
+          "hq": ""
+        },
+        {
+          "company": "Cent",
+          "amountM": 15,
+          "series": "Series A",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "Matiks",
+          "amountM": 10,
+          "series": "Pre-Series A",
+          "sector": "Gaming",
+          "hq": ""
+        },
+        {
+          "company": "Ace Blend",
+          "amountM": 9.91,
+          "series": "Series A",
+          "sector": "E-Commerce",
+          "hq": ""
+        },
+        {
+          "company": "Rotoris",
+          "amountM": 7.4,
+          "series": "Series A",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Mochatrade",
+          "amountM": null,
+          "series": "",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Let's Game Now",
+          "amountM": null,
+          "series": "",
+          "sector": "Gaming",
+          "hq": ""
+        },
+        {
+          "company": "Venttup",
+          "amountM": null,
+          "series": "",
+          "sector": "Manufacturing",
+          "hq": ""
+        },
+        {
+          "company": "Jagruti Rehabilitation Centre",
+          "amountM": null,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "QwikBuild",
+          "amountM": null,
+          "series": "",
+          "sector": "Proptech",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W6 Q3 FY27",
+      "weekNum": 6,
+      "quarterNum": 3,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q3 FY27",
+      "startDate": "2026-11-02",
+      "endDate": "2026-11-07",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-nov-02-nov-07-12791269",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Nov 02 - Nov 07]",
+      "reportedDeals": 28,
+      "reportedTotalM": 258.1,
+      "deals": [
+        {
+          "company": "GIVA",
+          "amountM": 100,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "EloElo Group",
+          "amountM": 80,
+          "series": "Series C",
+          "sector": "Media",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "Peppermint Robotics",
+          "amountM": 10.5,
+          "series": "Pre-Series B",
+          "sector": "Robotics",
+          "hq": "Pune"
+        },
+        {
+          "company": "Clinics On Cloud",
+          "amountM": 12.5,
+          "series": "Series A",
+          "sector": "Healthtech",
+          "hq": "Pune"
+        },
+        {
+          "company": "altM",
+          "amountM": 10.3,
+          "series": "Series A",
+          "sector": "Specialty chemicals",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "Two Point O Capital",
+          "amountM": 10,
+          "series": "",
+          "sector": "Climate tech",
+          "hq": ""
+        },
+        {
+          "company": "PowerUp Money",
+          "amountM": 10,
+          "series": "",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Cosmoserve Space",
+          "amountM": null,
+          "series": "",
+          "sector": "Spacetech",
+          "hq": ""
+        },
+        {
+          "company": "Axial Aero",
+          "amountM": null,
+          "series": "",
+          "sector": "Defence tech",
+          "hq": ""
+        },
+        {
+          "company": "Ottonomy",
+          "amountM": null,
+          "series": "",
+          "sector": "Robotics",
+          "hq": ""
+        },
+        {
+          "company": "Venomics AI",
+          "amountM": null,
+          "series": "",
+          "sector": "Biotech",
+          "hq": ""
+        },
+        {
+          "company": "The Croffle Guys",
+          "amountM": null,
+          "series": "",
+          "sector": "QSR",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W7 Q3 FY27",
+      "weekNum": 7,
+      "quarterNum": 3,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q3 FY27",
+      "startDate": "2026-11-09",
+      "endDate": "2026-11-14",
+      "sourceUrl": "https://entrackr.com/report/funding-and-acquisitions-in-indian-startups-this-week-nov-09-nov-14-12808553",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Nov 09 - Nov 14]",
+      "reportedDeals": 12,
+      "reportedTotalM": 31.3,
+      "deals": [
+        {
+          "company": "Greenjoules",
+          "amountM": 15.8,
+          "series": "Series B",
+          "sector": "Energy",
+          "hq": "Pune"
+        },
+        {
+          "company": "Olyv",
+          "amountM": 6.1,
+          "series": "Series C",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Desible.ai",
+          "amountM": 3.4,
+          "series": "",
+          "sector": "AI",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "Froncort.AI",
+          "amountM": 2.3,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "mistEO",
+          "amountM": 1.9,
+          "series": "Seed",
+          "sector": "Climate tech",
+          "hq": ""
+        },
+        {
+          "company": "Rigi",
+          "amountM": 1.1,
+          "series": "",
+          "sector": "Media",
+          "hq": ""
+        },
+        {
+          "company": "Hundo Pizza",
+          "amountM": 0.8,
+          "series": "",
+          "sector": "F&B",
+          "hq": "Mumbai"
+        },
+        {
+          "company": "Recykal",
+          "amountM": null,
+          "series": "",
+          "sector": "Cleantech",
+          "hq": ""
+        },
+        {
+          "company": "PlayBlue",
+          "amountM": null,
+          "series": "",
+          "sector": "Retail",
+          "hq": ""
+        },
+        {
+          "company": "Ember Cookware",
+          "amountM": null,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "QB MEN",
+          "amountM": null,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Rymo Technologies",
+          "amountM": null,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W8 Q3 FY27",
+      "weekNum": 8,
+      "quarterNum": 3,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q3 FY27",
+      "startDate": "2026-11-16",
+      "endDate": "2026-11-21",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-nov-16-nov-21-12829487",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Nov 16 - Nov 21]",
+      "reportedDeals": 23,
+      "reportedTotalM": 290,
+      "deals": [
+        {
+          "company": "Dreamteam",
+          "amountM": 53,
+          "series": "",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Style Union",
+          "amountM": 52,
+          "series": "Series E",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Boba Bhai",
+          "amountM": 18,
+          "series": "",
+          "sector": "F&B",
+          "hq": ""
+        },
+        {
+          "company": "Botsync",
+          "amountM": 11,
+          "series": "Series B",
+          "sector": "Robotics",
+          "hq": ""
+        },
+        {
+          "company": "InPrime Finserv",
+          "amountM": 10.7,
+          "series": "Series B",
+          "sector": "Fintech",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "Humyn Labs",
+          "amountM": 47,
+          "series": "Series A",
+          "sector": "AI",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "Bharat Semi",
+          "amountM": 24,
+          "series": "Seed",
+          "sector": "Semiconductor",
+          "hq": ""
+        },
+        {
+          "company": "Henfruit",
+          "amountM": 15,
+          "series": "Series A",
+          "sector": "F&B",
+          "hq": ""
+        },
+        {
+          "company": "Shree Anandhaas",
+          "amountM": 11.6,
+          "series": "",
+          "sector": "F&B",
+          "hq": "Coimbatore"
+        },
+        {
+          "company": "Fatehpuria Hygiene",
+          "amountM": 10.5,
+          "series": "",
+          "sector": "Manufacturing",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W9 Q3 FY27",
+      "weekNum": 9,
+      "quarterNum": 3,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q3 FY27",
+      "startDate": "2026-11-23",
+      "endDate": "2026-11-28",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-nov-23-nov-28-12848137",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Nov 23 - Nov 28]",
+      "reportedDeals": 15,
+      "reportedTotalM": 190.18,
+      "deals": [
+        {
+          "company": "Bloom",
+          "amountM": 75,
+          "series": "",
+          "sector": "Hospitality",
+          "hq": ""
+        },
+        {
+          "company": "Finnable",
+          "amountM": 42.6,
+          "series": "Series C",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Ionic Wealth",
+          "amountM": 18.6,
+          "series": "Strategic",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Green Aero",
+          "amountM": 14,
+          "series": "Series A",
+          "sector": "Aerospace",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "Vegapay",
+          "amountM": 10,
+          "series": "Series A",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "GIVA",
+          "amountM": 9.5,
+          "series": "Debt",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "M",
+          "amountM": 9,
+          "series": "",
+          "sector": "Consumer",
+          "hq": ""
+        },
+        {
+          "company": "Namma Yatri",
+          "amountM": 2.9,
+          "series": "Pre-Series A",
+          "sector": "Mobility",
+          "hq": ""
+        },
+        {
+          "company": "Zavya",
+          "amountM": 2.5,
+          "series": "Pre-Series A",
+          "sector": "D2C",
+          "hq": "Gurugram"
+        },
+        {
+          "company": "Cosine Robots",
+          "amountM": null,
+          "series": "",
+          "sector": "Deeptech",
+          "hq": ""
+        },
+        {
+          "company": "Vidyakul",
+          "amountM": null,
+          "series": "",
+          "sector": "Edtech",
+          "hq": ""
+        },
+        {
+          "company": "Lawvek",
+          "amountM": null,
+          "series": "",
+          "sector": "Legal tech",
+          "hq": ""
+        },
+        {
+          "company": "Lakshya Aerotech",
+          "amountM": null,
+          "series": "",
+          "sector": "Aerospace",
+          "hq": ""
+        },
+        {
+          "company": "OSSO",
+          "amountM": null,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "SUK-M",
+          "amountM": null,
+          "series": "",
+          "sector": "Energy",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W10 Q3 FY27",
+      "weekNum": 10,
+      "quarterNum": 3,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q3 FY27",
+      "startDate": "2026-11-30",
+      "endDate": "2026-12-05",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-nov-30-dec-05-12868261",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Nov 30 - Dec 05]",
+      "reportedDeals": 17,
+      "reportedTotalM": 208.81,
+      "deals": [
+        {
+          "company": "Astrobase Space Technologies",
+          "amountM": 75,
+          "series": "Series A",
+          "sector": "Spacetech",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "FarMart",
+          "amountM": 35,
+          "series": "Series C",
+          "sector": "Agritech",
+          "hq": "Gurugram"
+        },
+        {
+          "company": "Rangsons Aerospace",
+          "amountM": 17.9,
+          "series": "",
+          "sector": "Aerospace",
+          "hq": ""
+        },
+        {
+          "company": "Ripik.ai",
+          "amountM": 14,
+          "series": "Series B",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Baaz",
+          "amountM": 5,
+          "series": "Series B",
+          "sector": "Mobility",
+          "hq": ""
+        },
+        {
+          "company": "Soket AI",
+          "amountM": 27,
+          "series": "Seed",
+          "sector": "AI",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "Ambak",
+          "amountM": 15,
+          "series": "",
+          "sector": "Fintech",
+          "hq": "Gurugram"
+        },
+        {
+          "company": "Secret Alchemist",
+          "amountM": 6,
+          "series": "",
+          "sector": "D2C",
+          "hq": "Mumbai"
+        },
+        {
+          "company": "Isomorph",
+          "amountM": 3.5,
+          "series": "Seed",
+          "sector": "Enterprise tech",
+          "hq": ""
+        },
+        {
+          "company": "NeuralGarage",
+          "amountM": 3,
+          "series": "Series A",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Anubal Fusion",
+          "amountM": null,
+          "series": "",
+          "sector": "Deeptech",
+          "hq": ""
+        },
+        {
+          "company": "EzStays",
+          "amountM": null,
+          "series": "",
+          "sector": "Proptech",
+          "hq": ""
+        },
+        {
+          "company": "Away AI",
+          "amountM": null,
+          "series": "",
+          "sector": "Travel tech",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W11 Q3 FY27",
+      "weekNum": 11,
+      "quarterNum": 3,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q3 FY27",
+      "startDate": "2026-12-07",
+      "endDate": "2026-12-12",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-dec-07-dec-12-12901403",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Dec 07 - Dec 12]",
+      "reportedDeals": 28,
+      "reportedTotalM": 390.47,
+      "deals": [
+        {
+          "company": "Slice",
+          "amountM": 100,
+          "series": "",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Navi",
+          "amountM": 100,
+          "series": "",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Oolka",
+          "amountM": 45,
+          "series": "Series B",
+          "sector": "Fintech",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "TBX",
+          "amountM": 30,
+          "series": "Series C",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Frido",
+          "amountM": 26.9,
+          "series": "",
+          "sector": "Consumer",
+          "hq": "Pune"
+        },
+        {
+          "company": "Curefoods",
+          "amountM": 13.2,
+          "series": "",
+          "sector": "F&B",
+          "hq": ""
+        },
+        {
+          "company": "PathnSitu Biotechnologies",
+          "amountM": 11.1,
+          "series": "",
+          "sector": "Biotech",
+          "hq": ""
+        },
+        {
+          "company": "Ecozen",
+          "amountM": 10,
+          "series": "Debt",
+          "sector": "Cleantech",
+          "hq": ""
+        },
+        {
+          "company": "Curium",
+          "amountM": 9,
+          "series": "Seed",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Trackk",
+          "amountM": 8,
+          "series": "Series A",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "Basil",
+          "amountM": 6.3,
+          "series": "Series A",
+          "sector": "D2C",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "QpiAI",
+          "amountM": 5.3,
+          "series": "",
+          "sector": "Deeptech",
+          "hq": ""
+        },
+        {
+          "company": "ZFunds",
+          "amountM": 5.3,
+          "series": "Series A",
+          "sector": "Fintech",
+          "hq": ""
+        },
+        {
+          "company": "AgentPhone",
+          "amountM": null,
+          "series": "",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "EarthEn Energy",
+          "amountM": null,
+          "series": "",
+          "sector": "Energy",
+          "hq": ""
+        },
+        {
+          "company": "ARKLE Energy",
+          "amountM": null,
+          "series": "",
+          "sector": "Deeptech",
+          "hq": ""
+        },
+        {
+          "company": "P-TAL",
+          "amountM": null,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        }
+      ]
+    },
+    {
+      "label": "W12 Q3 FY27",
+      "weekNum": 12,
+      "quarterNum": 3,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q3 FY27",
+      "startDate": "2026-12-14",
+      "endDate": "2026-12-19",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-dec-14-dec-19-12927593",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Dec 14 - Dec 19]",
+      "reportedDeals": 28,
+      "reportedTotalM": 340,
+      "deals": [
+        {
+          "company": "Skillmatics",
+          "amountM": 63.2,
+          "series": "",
+          "sector": "Consumer",
+          "hq": ""
+        },
+        {
+          "company": "Raphe mPhibr",
+          "amountM": null,
+          "series": "",
+          "sector": "Defence tech",
+          "hq": "Noida"
+        },
+        {
+          "company": "Constl",
+          "amountM": 60,
+          "series": "",
+          "sector": "Spacetech",
+          "hq": ""
+        },
+        {
+          "company": "Prozo",
+          "amountM": 34.7,
+          "series": "Series C",
+          "sector": "Logistics",
+          "hq": ""
+        },
+        {
+          "company": "Country Delight",
+          "amountM": 25,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Sugar.fit",
+          "amountM": null,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "GenWorks",
+          "amountM": null,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "Probus",
+          "amountM": null,
+          "series": "",
+          "sector": "Insurtech",
+          "hq": ""
+        },
+        {
+          "company": "SOLARA",
+          "amountM": 27,
+          "series": "",
+          "sector": "Consumer",
+          "hq": "Hyderabad"
+        },
+        {
+          "company": "VyomIC",
+          "amountM": 11.5,
+          "series": "",
+          "sector": "Spacetech",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "Nabhdrishti Aerospace",
+          "amountM": 8.1,
+          "series": "",
+          "sector": "Aerospace",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "ASTRM Intelligence Labs",
+          "amountM": 8.3,
+          "series": "",
+          "sector": "Defence tech",
+          "hq": ""
+        },
+        {
+          "company": "Kara",
+          "amountM": 8.2,
+          "series": "Seed",
+          "sector": "Semiconductor",
+          "hq": ""
+        },
+        {
+          "company": "Aktoria Robotics",
+          "amountM": 6,
+          "series": "Seed",
+          "sector": "Robotics",
+          "hq": ""
+        },
+        {
+          "company": "Unmannd",
+          "amountM": null,
+          "series": "",
+          "sector": "Deeptech",
+          "hq": ""
+        },
+        {
+          "company": "Creme Castle",
+          "amountM": null,
+          "series": "",
+          "sector": "F&B",
+          "hq": ""
+        },
+        {
+          "company": "Dynolt",
+          "amountM": null,
+          "series": "",
+          "sector": "Manufacturing",
+          "hq": ""
+        }
+      ]
+    }
+  ],
+  "overlapEditions": [
+    {
+      "label": "W13 Q3 FY27",
+      "weekNum": 13,
+      "quarterNum": 3,
+      "fy": "FY27",
+      "fyStartYear": 2026,
+      "quarter": "Q3 FY27",
+      "mergeIntoWeek": "W13 Q3 FY27",
+      "startDate": "2026-12-21",
+      "endDate": "2026-12-26",
+      "sourceUrl": "https://entrackr.com/report/weekly-funding-report-weekly-funding-report/funding-and-acquisitions-in-indian-startups-this-week-dec-21-dec-26-12949767",
+      "sourceTitle": "Funding and acquisitions in Indian startups this week [Dec 21 - Dec 26]",
+      "reportedDeals": 19,
+      "reportedTotalM": 197.6,
+      "deals": [
+        {
+          "company": "Traya",
+          "amountM": 54,
+          "series": "Series C",
+          "sector": "D2C",
+          "hq": "Mumbai"
+        },
+        {
+          "company": "Hocco",
+          "amountM": 49.5,
+          "series": "Series D",
+          "sector": "F&B",
+          "hq": ""
+        },
+        {
+          "company": "Bergner India",
+          "amountM": 27,
+          "series": "Series B",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Bounce",
+          "amountM": 27,
+          "series": "Series F",
+          "sector": "EV",
+          "hq": ""
+        },
+        {
+          "company": "Metafin",
+          "amountM": 15,
+          "series": "Series B",
+          "sector": "Cleantech",
+          "hq": ""
+        },
+        {
+          "company": "Zouk",
+          "amountM": 8,
+          "series": "Series C",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Lymph Labs",
+          "amountM": 3.9,
+          "series": "Seed",
+          "sector": "Healthtech",
+          "hq": "Delhi NCR"
+        },
+        {
+          "company": "Atomgrid",
+          "amountM": 2.1,
+          "series": "",
+          "sector": "Specialty chemicals",
+          "hq": "Bengaluru"
+        },
+        {
+          "company": "Kharesiya Brands",
+          "amountM": 2,
+          "series": "Seed",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Five Lasercut",
+          "amountM": 2,
+          "series": "Seed",
+          "sector": "Manufacturing",
+          "hq": ""
+        },
+        {
+          "company": "Mainrose",
+          "amountM": 1.6,
+          "series": "Seed",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Plutos.ai",
+          "amountM": 1.35,
+          "series": "",
+          "sector": "Climate tech",
+          "hq": "Hyderabad"
+        },
+        {
+          "company": "Nootie",
+          "amountM": null,
+          "series": "",
+          "sector": "D2C",
+          "hq": ""
+        },
+        {
+          "company": "Decapods Agriculture",
+          "amountM": null,
+          "series": "",
+          "sector": "Agritech",
+          "hq": ""
+        },
+        {
+          "company": "Epicure Robotics",
+          "amountM": null,
+          "series": "",
+          "sector": "Robotics",
+          "hq": ""
+        },
+        {
+          "company": "Zoomedo",
+          "amountM": null,
+          "series": "",
+          "sector": "Healthtech",
+          "hq": ""
+        },
+        {
+          "company": "Olbrain Labs",
+          "amountM": null,
+          "series": "",
+          "sector": "AI",
+          "hq": ""
+        },
+        {
+          "company": "Puchkaman",
+          "amountM": null,
+          "series": "",
+          "sector": "QSR",
+          "hq": ""
+        },
+        {
+          "company": "NuPlay AI",
+          "amountM": null,
+          "series": "",
+          "sector": "AI",
+          "hq": "Bengaluru"
+        }
+      ]
+    }
+  ]
+}

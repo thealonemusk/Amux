@@ -208,19 +208,7 @@ export default function Companies({ scopeDeals, scopeSummary }: ViewProps) {
                     {visible.map((r) => (
                       <tr key={r.key}>
                         <td className="co-cell">
-                          {r.companyUrl ? (
-                            <a
-                              className="co-link"
-                              href={r.companyUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title={`Open ${r.company} website`}
-                            >
-                              {r.company}
-                            </a>
-                          ) : (
-                            <span className="co-name">{r.company}</span>
-                          )}
+                          <span className="co-name">{r.company}</span>
                         </td>
                         <td className="num tab-num">
                           <span className={r.rounds > 1 ? 'rounds-chip' : 'rounds-chip single'}>

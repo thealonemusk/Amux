@@ -461,6 +461,7 @@ async function main() {
             quarterNum: week.quarterNum,
             fy: week.fyLabel,
             fyStartYear: week.fyStartYear,
+            source: 'notion',
           };
           deals.push(deal);
           weekCount += 1;
@@ -694,9 +695,22 @@ async function main() {
     return;
   }
 
+  // Recompute week totals in a canonical order (sorted by row id) so floating
+  // point sums are deterministic across runs and merges.
+  const dealsById = [...deals].sort((a, b) => a.id.localeCompare(b.id));
+  for (const w of weeks) {
+    const wd = dealsById.filter((d) => d.weekId === w.id);
+    w.dealCount = wd.length;
+    w.totalAmountM = Number(wd.reduce((sum, d) => sum + (d.amountM ?? 0), 0).toFixed(2));
+  }
+  deals.sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return (b.amountM ?? 0) - (a.amountM ?? 0);
+  });
+
   const dates = deals.map((d) => d.date).filter(Boolean).sort();
   const totalAmountM = Number(
-    deals.reduce((sum, d) => sum + (d.amountM ?? 0), 0).toFixed(2),
+    dealsById.reduce((sum, d) => sum + (d.amountM ?? 0), 0).toFixed(2),
   );
 
   const output = {
@@ -718,9 +732,9 @@ async function main() {
     deals,
   };
 
-  // Skip rewriting when only generatedAt would differ, so scheduled runs do
-  // not create timestamp-only commits (and downstream deploys) when the source
-  // data has not changed.
+  // Skip rewriting when the Notion-sourced part is unchanged. The committed
+  // file may also contain backfilled Entrackr rows merged by
+  // scripts/fetch-entrackr-gap.mjs, so compare only the Notion view.
   const stable = (d) =>
     JSON.stringify({
       title: d.meta?.title,
@@ -733,19 +747,65 @@ async function main() {
       emptyWeekCount: d.meta?.emptyWeekCount,
       emptyWeeks: d.meta?.emptyWeeks,
       otherPages: d.meta?.otherPages,
-      coverage: d.meta?.coverage,
-      weeks: d.weeks,
-      deals: d.deals,
+      weeks: (d.weeks ?? []).map((w) => {
+        const { source, entrackrMerged, ...rest } = w;
+        return rest;
+      }),
+      deals: (d.deals ?? []).map((x) => {
+        const { source, unnamedDeals, ...rest } = x;
+        return rest;
+      }),
     });
+
+  const notionOnlyView = (d) => {
+    const hasEntrackr =
+      (d.deals ?? []).some((x) => x.source === 'entrackr') ||
+      (d.weeks ?? []).some((w) => w.source === 'entrackr') ||
+      (d.weeks ?? []).some((w) => w.entrackrMerged);
+    if (!hasEntrackr) return d;
+    const notionDeals = (d.deals ?? []).filter((x) => (x.source ?? 'notion') === 'notion');
+    const notionWeeks = (d.weeks ?? [])
+      .filter((w) => (w.source ?? 'notion') === 'notion')
+      .map((w) => {
+        const wd = notionDeals
+          .filter((x) => x.weekId === w.id)
+          .sort((a, b) => a.id.localeCompare(b.id));
+        return {
+          ...w,
+          entrackrMerged: undefined,
+          dealCount: wd.length,
+          totalAmountM: Number(wd.reduce((sum, x) => sum + (x.amountM ?? 0), 0).toFixed(2)),
+        };
+      });
+    const notionDates = notionDeals.map((x) => x.date).filter(Boolean).sort();
+    return {
+      meta: {
+        ...d.meta,
+        weekCount: notionWeeks.length,
+        dealCount: notionDeals.length,
+        totalAmountM: Number(
+          [...notionDeals]
+            .sort((a, b) => a.id.localeCompare(b.id))
+            .reduce((sum, x) => sum + (x.amountM ?? 0), 0)
+            .toFixed(2),
+        ),
+        dateStart: notionDates[0] ?? '',
+        dateEnd: notionDates[notionDates.length - 1] ?? '',
+      },
+      weeks: notionWeeks,
+      deals: notionDeals,
+    };
+  };
+
   let previous = null;
   try {
     previous = JSON.parse(await readFile(OUT_FILE, 'utf8'));
   } catch {
     previous = null;
   }
-  if (previous && stable(previous) === stable(output)) {
+  if (previous && stable(notionOnlyView(previous)) === stable(output)) {
     console.log(
-      `DATA AUDIT PASSED — no data changes since the last snapshot (${previous.meta?.generatedAt ?? 'unknown'}); keeping ${OUT_FILE} as is.`,
+      `DATA AUDIT PASSED — no Notion data changes since the last snapshot (${previous.meta?.generatedAt ?? 'unknown'}); keeping ${OUT_FILE} as is.`,
     );
     return;
   }

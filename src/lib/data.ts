@@ -1,5 +1,4 @@
 import rawFunding from '../data/funding.json';
-import entrackrGapRaw from '../data/entrackr-gap.json';
 
 // ---------------------------------------------------------------------------
 // Raw types (shape of src/data/funding.json produced by scripts/fetch-notion.mjs)
@@ -22,6 +21,8 @@ interface RawDeal {
   quarterNum: number;
   fy: string;
   fyStartYear: number;
+  source?: 'notion' | 'entrackr';
+  unnamedDeals?: number; // balancing rows only: number of unnamed rounds represented
 }
 
 interface RawWeek {
@@ -38,6 +39,11 @@ interface RawWeek {
   dealCount: number;
   totalAmountM: number;
   notionUrl: string;
+  source?: 'notion' | 'entrackr';
+  sourceUrl?: string;
+  sourceTitle?: string;
+  reportedDeals?: number;
+  reportedTotalM?: number;
 }
 
 interface RawCoverage {
@@ -56,6 +62,7 @@ interface RawCoverage {
     duplicateDetails?: { week: string; company: string; amountM: number | null; date: string }[];
     mismatches: { week: string; problem: string }[];
   };
+  [key: string]: unknown;
 }
 
 interface RawMeta {
@@ -64,6 +71,7 @@ interface RawMeta {
   generatedAt: string;
   weekCount: number;
   dealCount: number;
+  dealRows?: number;
   totalAmountM: number;
   dateStart: string;
   dateEnd: string;
@@ -285,6 +293,8 @@ export interface Deal extends RawDeal {
   cityGroup: string; // one of the top hubs or "Other cities"
   searchKey: string;
   amountKnown: boolean;
+  source: 'notion' | 'entrackr';
+  unnamedDeals?: number;
 }
 
 export interface Week extends RawWeek {}
@@ -318,6 +328,8 @@ const deals: Deal[] = RAW.deals.map((d) => {
     cityGroup: 'Other cities',
     searchKey: d.company.toLowerCase(),
     amountKnown: d.amountM != null,
+    source: d.source ?? 'notion',
+    unnamedDeals: d.unnamedDeals,
   };
 });
 
@@ -338,56 +350,6 @@ for (const d of deals) {
 
 export const DEALS: Deal[] = deals;
 
-/**
- * Gaps in the public Notion source: consecutive deal-bearing weeks that are
- * more than 10 days apart (placeholder week pages with no table rows).
- */
-export interface DataGap {
-  afterLabel: string;
-  beforeLabel: string;
-  fromDate: string; // first day without reported deals
-  toDate: string; // last day without reported deals
-  gapDays: number;
-  emptyWeeks: number;
-}
-
-export const DATA_GAPS: DataGap[] = (() => {
-  // Prefer the coverage audit produced by the scraper.
-  if (META.coverage?.gaps?.length) {
-    return META.coverage.gaps.map((g) => ({
-      afterLabel: g.after,
-      beforeLabel: g.before,
-      fromDate: g.fromDate,
-      toDate: g.toDate,
-      gapDays: g.gapDays,
-      emptyWeeks: g.emptyWeeks,
-    }));
-  }
-  const out: DataGap[] = [];
-  for (let i = 1; i < WEEKS.length; i++) {
-    const prev = WEEKS[i - 1];
-    const next = WEEKS[i];
-    const a = parseDateUTC(prev.endDate);
-    const b = parseDateUTC(next.startDate);
-    const gapDays = Math.round((b.getTime() - a.getTime()) / 86_400_000);
-    if (gapDays > 10) {
-      const from = new Date(a.getTime() + 86_400_000);
-      const to = new Date(b.getTime() - 86_400_000);
-      const iso = (d: Date) => d.toISOString().slice(0, 10);
-      out.push({
-        afterLabel: prev.label,
-        beforeLabel: next.label,
-        fromDate: iso(from),
-        toDate: iso(to),
-        gapDays,
-        // All placeholder pages belong to the single large gap in this dataset;
-        // fall back to a week estimate if the source ever has several gaps.
-        emptyWeeks: out.length === 0 ? META.emptyWeekCount : Math.max(1, Math.round(gapDays / 7) - 1),
-      });
-    }
-  }
-  return out;
-})();
 
 export const CITY_OPTIONS = [...TOP_CITIES, 'Other cities'];
 export const SECTOR_OPTIONS: string[] = [...MACRO_SECTORS];
@@ -405,10 +367,8 @@ export interface PeriodPreset {
   weekIds: Set<string> | null; // null = all weeks
   priorWeekIds: Set<string> | null;
   priorLabel: string | null;
-  startDate: string; // first Notion week start
-  endDate: string; // last Notion week end
-  windowStart: string; // calendar window implied by the preset (used for gap backfill)
-  windowEnd: string;
+  startDate: string; // first week start
+  endDate: string; // last week end
 }
 
 function weekSet(weeks: Week[]): Set<string> {
@@ -433,8 +393,6 @@ function buildPeriods(): PeriodPreset[] {
     priorLabel: null,
     startDate: allStart,
     endDate: allEnd,
-    windowStart: '2024-01-01',
-    windowEnd: '2026-12-31',
   });
 
   for (const n of [4, 13, 26, 52]) {
@@ -452,8 +410,6 @@ function buildPeriods(): PeriodPreset[] {
       priorLabel: hasFullPrior ? `prior ${n} weeks` : null,
       startDate: current[0].startDate,
       endDate: current[current.length - 1].endDate,
-      windowStart: current[0].startDate,
-      windowEnd: current[current.length - 1].endDate,
     });
   }
 
@@ -473,8 +429,6 @@ function buildPeriods(): PeriodPreset[] {
       priorLabel: prior.length ? `FY${String(fyNum - 1).padStart(2, '0')}` : null,
       startDate: current[0].startDate,
       endDate: current[current.length - 1].endDate,
-      windowStart: `${2000 + fyNum - 1}-04-01`,
-      windowEnd: `${2000 + fyNum}-03-31`,
     });
   }
 
@@ -483,19 +437,11 @@ function buildPeriods(): PeriodPreset[] {
     WEEKS.map((w) => `${w.fyStartYear}|${w.quarterNum}|${w.quarter}`),
   );
   for (let i = quartersChrono.length - 1; i >= 0; i--) {
-    const [fyStartStr, qNumStr, qLabel] = quartersChrono[i].split('|');
-    const qFyStart = Number(fyStartStr);
-    const qNum = Number(qNumStr);
+    const [, , qLabel] = quartersChrono[i].split('|');
     const current = WEEKS.filter((w) => w.quarter === qLabel);
     const prevParts = i > 0 ? quartersChrono[i - 1].split('|') : null;
     const prevLabel = prevParts ? prevParts[2] : null;
     const prior = prevParts ? WEEKS.filter((w) => w.quarter === prevLabel) : [];
-    // Indian fiscal quarters: Q1 Apr–Jun, Q2 Jul–Sep, Q3 Oct–Dec, Q4 Jan–Mar (+1 year).
-    const qStartMonth = [4, 7, 10, 1][qNum - 1];
-    const qStartYear = qNum === 4 ? qFyStart + 1 : qFyStart;
-    const qEndMonth = [6, 9, 12, 3][qNum - 1];
-    const qEndYear = qNum === 4 ? qFyStart + 1 : qFyStart;
-    const lastDay = new Date(Date.UTC(qEndYear, qEndMonth, 0)).getUTCDate();
     presets.push({
       id: `q:${qLabel}`,
       label: qLabel,
@@ -505,8 +451,6 @@ function buildPeriods(): PeriodPreset[] {
       priorLabel: prior.length ? prevLabel : null,
       startDate: current[0].startDate,
       endDate: current[current.length - 1].endDate,
-      windowStart: `${qStartYear}-${String(qStartMonth).padStart(2, '0')}-01`,
-      windowEnd: `${qEndYear}-${String(qEndMonth).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`,
     });
   }
 
@@ -586,28 +530,43 @@ function median(sorted: number[]): number | null {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
+/** Number of underlying rounds a row represents (balancing rows cover unnamed rounds). */
+export function dealUnits(d: Deal): number {
+  return d.unnamedDeals ?? 1;
+}
+
+/** True for balancing rows that aggregate unnamed rounds from a weekly roundup. */
+export function isAggregateDeal(d: Deal): boolean {
+  return d.unnamedDeals != null;
+}
+
 export function summarize(deals: Deal[]): Summary {
   let totalM = 0;
-  let priced = 0;
+  let pricedUnits = 0;
+  let count = 0;
   let largest: Deal | null = null;
   const amounts: number[] = [];
   const companies = new Set<string>();
   for (const d of deals) {
-    companies.add(d.searchKey);
+    const units = dealUnits(d);
+    count += units;
+    if (!isAggregateDeal(d)) companies.add(d.searchKey);
     if (d.amountM != null) {
       totalM += d.amountM;
-      priced++;
-      amounts.push(d.amountM);
-      if (!largest || d.amountM > (largest.amountM ?? 0)) largest = d;
+      pricedUnits += units;
+      if (!isAggregateDeal(d)) {
+        amounts.push(d.amountM);
+        if (!largest || d.amountM > (largest.amountM ?? 0)) largest = d;
+      }
     }
   }
   amounts.sort((a, b) => a - b);
   return {
-    count: deals.length,
-    priced,
+    count,
+    priced: pricedUnits,
     totalM,
     companies: companies.size,
-    avgM: priced ? totalM / priced : null,
+    avgM: pricedUnits ? totalM / pricedUnits : null,
     medianM: median(amounts),
     largest,
   };
@@ -635,11 +594,12 @@ export function rankBy(
       row = { value: 0, deals: 0, priced: 0, companies: new Set() };
       map.set(key, row);
     }
-    row.deals++;
-    row.companies.add(d.searchKey);
+    const units = dealUnits(d);
+    row.deals += units;
+    if (!isAggregateDeal(d)) row.companies.add(d.searchKey);
     if (d.amountM != null) {
       row.value += d.amountM;
-      row.priced++;
+      row.priced += units;
     }
   }
   let rows: AggRow[] = [...map.entries()].map(([key, r]) => ({
@@ -686,8 +646,6 @@ export interface TimeBucket {
   value: number; // capital $M
   deals: number;
   avgM: number | null;
-  startDate: string; // chronological sort key (ISO date)
-  external?: boolean; // true = Entrackr gap aggregate, not a Notion row
 }
 
 export type Granularity = 'week' | 'month' | 'quarter';
@@ -728,10 +686,11 @@ export function bucketTime(
         row = { value: 0, deals: 0, priced: 0 };
         byWeek.set(d.weekId, row);
       }
-      row.deals++;
+      const units = dealUnits(d);
+      row.deals += units;
       if (d.amountM != null) {
         row.value += d.amountM;
-        row.priced++;
+        row.priced += units;
       }
     }
     const weeks = weekIds ? WEEKS.filter((w) => weekIds.has(w.id)) : WEEKS;
@@ -746,7 +705,6 @@ export function bucketTime(
         value: row.value,
         deals: row.deals,
         avgM: row.priced ? row.value / row.priced : null,
-        startDate: w.startDate,
       };
     });
   }
@@ -760,10 +718,11 @@ export function bucketTime(
         row = { value: 0, deals: 0, priced: 0 };
         map.set(key, row);
       }
-      row.deals++;
+      const units = dealUnits(d);
+      row.deals += units;
       if (d.amountM != null) {
         row.value += d.amountM;
-        row.priced++;
+        row.priced += units;
       }
     }
     return [...map.entries()]
@@ -778,7 +737,6 @@ export function bucketTime(
           value: row.value,
           deals: row.deals,
           avgM: row.priced ? row.value / row.priced : null,
-          startDate: `${key}-01`,
         };
       });
   }
@@ -800,10 +758,11 @@ export function bucketTime(
       };
       map.set(key, row);
     }
-    row.deals++;
+    const units = dealUnits(d);
+    row.deals += units;
     if (d.amountM != null) {
       row.value += d.amountM;
-      row.priced++;
+      row.priced += units;
     }
   }
   return [...map.entries()]
@@ -812,21 +771,15 @@ export function bucketTime(
       const [yb, qb] = b[0].split('|').map(Number);
       return ya - yb || qa - qb;
     })
-    .map(([key, row]) => {
-      const [qy, qq] = key.split('|').map(Number);
-      const qMonth = [4, 7, 10, 1][qq - 1];
-      const qYear = qq === 4 ? qy + 1 : qy;
-      return {
-        key,
-        label: row.q,
-        axisLabel: row.q,
-        sub: row.start ? weekRangeLabel(row.start, row.end) : row.q,
-        value: row.value,
-        deals: row.deals,
-        avgM: row.priced ? row.value / row.priced : null,
-        startDate: `${qYear}-${String(qMonth).padStart(2, '0')}-01`,
-      };
-    });
+    .map(([key, row]) => ({
+      key,
+      label: row.q,
+      axisLabel: row.q,
+      sub: row.start ? weekRangeLabel(row.start, row.end) : row.q,
+      value: row.value,
+      deals: row.deals,
+      avgM: row.priced ? row.value / row.priced : null,
+    }));
 }
 
 /** Week-level rollup of a deal slice, ascending by week start. */
@@ -846,10 +799,11 @@ export function rollupWeeks(deals: Deal[], weekIds: Set<string> | null): WeekRol
       row = { value: 0, deals: 0, priced: 0 };
       map.set(d.weekId, row);
     }
-    row.deals++;
+    const units = dealUnits(d);
+    row.deals += units;
     if (d.amountM != null) {
       row.value += d.amountM;
-      row.priced++;
+      row.priced += units;
     }
   }
   return WEEKS.filter((w) => !weekIds || weekIds.has(w.id))
@@ -888,7 +842,7 @@ const SIZE_BINS: { label: string; min: number; max: number }[] = [
 export function sizeDistribution(deals: Deal[]): SizeBucket[] {
   const rows = SIZE_BINS.map((b) => ({ ...b, deals: 0, capitalM: 0 }));
   for (const d of deals) {
-    if (d.amountM == null) continue;
+    if (d.amountM == null || isAggregateDeal(d)) continue;
     const bin = rows.find((b) => d.amountM! >= b.min && d.amountM! < b.max);
     if (bin) {
       bin.deals++;
@@ -932,7 +886,7 @@ export function sectorQuarterMatrix(deals: Deal[], topN = 8): HeatmapData {
     const ri = rowIdx.get(d.sectorMacro);
     const ci = colIdx.get(d.quarter);
     if (ri == null || ci == null) continue;
-    cells[ri][ci].deals++;
+    cells[ri][ci].deals += dealUnits(d);
     cells[ri][ci].value += d.amountM ?? 0;
   }
   for (const row of cells) for (const c of row) if (c.value > max) max = c.value;
@@ -959,6 +913,7 @@ export interface CompanyRow {
 export function companyRollup(deals: Deal[]): CompanyRow[] {
   const map = new Map<string, Deal[]>();
   for (const d of deals) {
+    if (isAggregateDeal(d)) continue;
     const arr = map.get(d.searchKey);
     if (arr) arr.push(d);
     else map.set(d.searchKey, [d]);
@@ -1145,158 +1100,3 @@ export function stageBucketColorVar(bucket: StageBucket): string {
 }
 
 
-// ---------------------------------------------------------------------------
-// Entrackr gap backfill (aggregates only — see scripts/fetch-entrackr-gap.mjs)
-// ---------------------------------------------------------------------------
-
-interface RawGapMonth {
-  month: string; // YYYY-MM
-  label: string;
-  totalM: number;
-  deals: number;
-  growthDeals: number | null;
-  growthM: number | null;
-  earlyDeals: number | null;
-  earlyM: number | null;
-  undisclosedDeals: number | null;
-  derived: boolean;
-  sourceUrl: string;
-  sourceTitle: string;
-  note: string | null;
-  altSourceUrl?: string;
-}
-
-interface RawGapWeek {
-  id: string;
-  startDate: string;
-  endDate: string;
-  label: string;
-  totalM: number;
-  deals: number;
-  sourceUrl: string;
-  sourceTitle: string;
-  publishedAt: string | null;
-  dateNote: string | null;
-}
-
-interface RawEntrackrGap {
-  meta: {
-    source: string;
-    sourceIndexUrl: string;
-    fetchedAt: string;
-    gapFrom: string;
-    gapTo: string;
-    granularity: string;
-    monthsTotalM: number;
-    monthsDeals: number;
-    weeksTotalM: number;
-    weeksDeals: number;
-    weeklyEditions: number;
-    missingWeeklyEditions: string[];
-    note: string;
-  };
-  months: RawGapMonth[];
-  weeks: RawGapWeek[];
-}
-
-const ENTRACKR = entrackrGapRaw as unknown as RawEntrackrGap;
-export type GapMonth = RawGapMonth;
-export type GapWeek = RawGapWeek;
-export const GAP_MONTHS: GapMonth[] = ENTRACKR.months;
-export const GAP_WEEKS: GapWeek[] = ENTRACKR.weeks;
-export const GAP_META = ENTRACKR.meta;
-
-function monthStart(month: string): string {
-  return `${month}-01`;
-}
-
-function monthEnd(month: string): string {
-  const [y, m] = month.split('-').map(Number);
-  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
-}
-
-/** Entrackr gap data is aggregate-only, so it only applies when no deal-level filter is active. */
-export function gapCoverageApplies(filters: Filters): boolean {
-  return (
-    filters.stage === 'all' &&
-    filters.sector === 'all' &&
-    filters.city === 'all' &&
-    !filters.search.trim()
-  );
-}
-
-/** Entrackr months whose calendar month overlaps the preset's window. */
-export function gapMonthsForPeriod(period: PeriodPreset): GapMonth[] {
-  return GAP_MONTHS.filter(
-    (m) => monthStart(m.month) <= period.windowEnd && monthEnd(m.month) >= period.windowStart,
-  );
-}
-
-/** Entrackr weekly editions fully inside the preset's window. */
-export function gapWeeksForPeriod(period: PeriodPreset): GapWeek[] {
-  return GAP_WEEKS.filter(
-    (w) => w.startDate >= period.windowStart && w.endDate <= period.windowEnd,
-  );
-}
-
-/** Entrackr aggregates as chart buckets (marked external). */
-export function externalTimeBuckets(gran: 'week' | 'month', period: PeriodPreset): TimeBucket[] {
-  if (gran === 'month') {
-    return gapMonthsForPeriod(period).map((m) => {
-      const [y, mm] = m.month.split('-').map(Number);
-      return {
-        key: `entrackr:${m.month}`,
-        label: m.label,
-        axisLabel: `${MONTHS_SHORT[mm - 1]} '${String(y).slice(2)}`,
-        sub: `Entrackr monthly report · ${fmtInt(m.deals)} deals${m.derived ? ' · derived from Q3 report' : ''}`,
-        value: m.totalM,
-        deals: m.deals,
-        avgM: m.deals ? m.totalM / m.deals : null,
-        startDate: monthStart(m.month),
-        external: true,
-      };
-    });
-  }
-  return gapWeeksForPeriod(period).map((w) => {
-    const d = parseDateUTC(w.startDate);
-    return {
-      key: w.id,
-      label: w.label,
-      axisLabel: `${d.getUTCDate()} ${MONTHS_SHORT[d.getUTCMonth()]} '${String(d.getUTCFullYear()).slice(2)}`,
-      sub: `Entrackr weekly report · ${fmtInt(w.deals)} deals`,
-      value: w.totalM,
-      deals: w.deals,
-      avgM: w.deals ? w.totalM / w.deals : null,
-      startDate: w.startDate,
-      external: true,
-    };
-  });
-}
-
-/**
- * Capital series for the main chart. For week/month granularity, fills the
- * Notion gap with Entrackr aggregates (external: true) when no deal-level
- * dimension filter is active. External months replace any partial Notion month
- * (e.g. July 2026 only has the last days of W1 Q2 FY27 in Notion).
- */
-export function capitalSeries(
-  gran: Granularity,
-  deals: Deal[],
-  period: PeriodPreset,
-  filters: Filters,
-): TimeBucket[] {
-  const base = bucketTime(deals, gran, period.weekIds);
-  if (gran === 'quarter' || !gapCoverageApplies(filters)) return base;
-  const ext = externalTimeBuckets(gran, period);
-  if (!ext.length) return base;
-  let kept = base;
-  if (gran === 'month') {
-    const covered = new Set(ext.map((b) => b.key.replace('entrackr:', '')));
-    kept = base.filter((b) => !(b.key.length === 7 && covered.has(b.key)));
-  }
-  return [...kept, ...ext].sort(
-    (a, b) =>
-      a.startDate.localeCompare(b.startDate) ||
-      Number(Boolean(a.external)) - Number(Boolean(b.external)),
-  );
-}
